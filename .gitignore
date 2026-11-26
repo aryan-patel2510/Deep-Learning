@@ -1,0 +1,10 @@
+# Local datasets and large generated artifacts
+/data/
+/datasets/
+/checkpoints/
+*.pt
+*.pth
+*.ckpt
+__pycache__/
+.ipynb_checkpoints/
+.DS_Store
