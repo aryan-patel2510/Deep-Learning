@@ -1,0 +1,193 @@
+{
+  "split_counts": {
+    "part_a": {
+      "train": 9601,
+      "dev": 1573,
+      "test": 1534
+    },
+    "part_b_5class": {
+      "train": 6126,
+      "dev": 998,
+      "test": 955
+    },
+    "part_c3_all_labels": {
+      "train": 13608,
+      "dev": 2237,
+      "test": 2237
+    },
+    "part_c2_event_split": {
+      "train": 10399,
+      "dev": 1195,
+      "test": 1114
+    }
+  },
+  "class_counts": {
+    "part_a": {
+      "train": {
+        "informative": 6345,
+        "not_informative": 3256
+      },
+      "dev": {
+        "informative": 1056,
+        "not_informative": 517
+      },
+      "test": {
+        "not_informative": 504,
+        "informative": 1030
+      }
+    },
+    "part_b_5class": {
+      "train": {
+        "infrastructure_and_utility_damage": 612,
+        "other_relevant_information": 1279,
+        "not_humanitarian": 3252,
+        "rescue_volunteering_or_donation_effort": 912,
+        "affected_individuals": 71
+      },
+      "dev": {
+        "not_humanitarian": 521,
+        "other_relevant_information": 239,
+        "rescue_volunteering_or_donation_effort": 149,
+        "infrastructure_and_utility_damage": 80,
+        "affected_individuals": 9
+      },
+      "test": {
+        "rescue_volunteering_or_donation_effort": 126,
+        "not_humanitarian": 504,
+        "infrastructure_and_utility_damage": 81,
+        "other_relevant_information": 235,
+        "affected_individuals": 9
+      }
+    },
+    "part_c3_all_labels": {
+      "train": {
+        "informative": 8341,
+        "not_informative": 5267
+      },
+      "dev": {
+        "not_informative": 830,
+        "informative": 1407
+      },
+      "test": {
+        "not_informative": 864,
+        "informative": 1373
+      }
+    },
+    "part_c2_event_split": {
+      "train": {
+        "informative": 6706,
+        "not_informative": 3693
+      },
+      "dev": {
+        "informative": 922,
+        "not_informative": 273
+      },
+      "test": {
+        "informative": 803,
+        "not_informative": 311
+      }
+    }
+  },
+  "missing_images": {
+    "part_a": {
+      "train": [],
+      "dev": [],
+      "test": []
+    },
+    "part_b_5class": {
+      "train": [],
+      "dev": [],
+      "test": []
+    },
+    "part_c3_all_labels": {
+      "train": [],
+      "dev": [],
+      "test": []
+    },
+    "part_c2_event_split": {
+      "train": [],
+      "dev": [],
+      "test": []
+    }
+  },
+  "overlap": {
+    "part_a": {
+      "train__dev": {
+        "tweet_id": 0,
+        "image_id": 0,
+        "image": 0
+      },
+      "train__test": {
+        "tweet_id": 0,
+        "image_id": 0,
+        "image": 0
+      },
+      "dev__test": {
+        "tweet_id": 0,
+        "image_id": 0,
+        "image": 0
+      }
+    },
+    "part_b_5class": {
+      "train__dev": {
+        "tweet_id": 0,
+        "image_id": 0,
+        "image": 0
+      },
+      "train__test": {
+        "tweet_id": 0,
+        "image_id": 0,
+        "image": 0
+      },
+      "dev__test": {
+        "tweet_id": 0,
+        "image_id": 0,
+        "image": 0
+      }
+    },
+    "part_c3_all_labels": {
+      "train__dev": {
+        "tweet_id": 0,
+        "image_id": 0,
+        "image": 0
+      },
+      "train__test": {
+        "tweet_id": 0,
+        "image_id": 0,
+        "image": 0
+      },
+      "dev__test": {
+        "tweet_id": 0,
+        "image_id": 0,
+        "image": 0
+      }
+    },
+    "part_c2_event_split": {
+      "train__dev": {
+        "tweet_id": 0,
+        "image_id": 0,
+        "image": 0
+      },
+      "train__test": {
+        "tweet_id": 0,
+        "image_id": 0,
+        "image": 0
+      },
+      "dev__test": {
+        "tweet_id": 0,
+        "image_id": 0,
+        "image": 0
+      }
+    }
+  },
+  "invalid_images": [],
+  "image_files": 18082,
+  "c2_exact_image_content_overlap": {
+    "train__dev": 1,
+    "train__test": 1,
+    "dev__test": 0
+  },
+  "resnet18_sha256": "f37072fd47e89c5e827621c5baffa7500819f7896bbacec160b1a16c560e07ec",
+  "missing_image_references": 0,
+  "status": "PASS"
+}

@@ -1,6 +1,8 @@
-# Local datasets and large generated artifacts
-/data/
-/datasets/
+# Large local assets; retain under datasets/ for training
+/datasets/CrisisMMD_v2.0/data_image/
+/datasets/pretrained/
+
+# Generated model artefacts
 /checkpoints/
 *.pt
 *.pth
