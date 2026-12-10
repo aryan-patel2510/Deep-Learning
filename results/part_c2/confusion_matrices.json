@@ -1,0 +1,73 @@
+{
+  "labels": [
+    "not_informative",
+    "informative"
+  ],
+  "models": {
+    "majority": {
+      "seed": null,
+      "counts": [
+        [
+          0,
+          311
+        ],
+        [
+          0,
+          803
+        ]
+      ]
+    },
+    "text_bilstm": {
+      "seed": 2,
+      "counts": [
+        [
+          210,
+          101
+        ],
+        [
+          276,
+          527
+        ]
+      ]
+    },
+    "image_only": {
+      "seed": 1,
+      "counts": [
+        [
+          177,
+          134
+        ],
+        [
+          67,
+          736
+        ]
+      ]
+    },
+    "fusion_uniform": {
+      "seed": 0,
+      "counts": [
+        [
+          224,
+          87
+        ],
+        [
+          123,
+          680
+        ]
+      ]
+    },
+    "fusion_balanced": {
+      "seed": 0,
+      "counts": [
+        [
+          220,
+          91
+        ],
+        [
+          118,
+          685
+        ]
+      ]
+    }
+  }
+}

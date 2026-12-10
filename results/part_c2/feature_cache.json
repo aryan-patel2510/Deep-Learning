@@ -1,0 +1,23 @@
+{
+  "train": {
+    "file": "resnet18_feats_train.pt",
+    "rows": 10399,
+    "origin": "Part A frozen ImageNet features matched by image ID and path",
+    "reused_c2_cache": true,
+    "elapsed_seconds": 0.108333749929443
+  },
+  "dev": {
+    "file": "resnet18_feats_dev.pt",
+    "rows": 1195,
+    "origin": "Part A frozen ImageNet features matched by image ID and path",
+    "reused_c2_cache": true,
+    "elapsed_seconds": 0.012313000042922795
+  },
+  "test": {
+    "file": "resnet18_feats_test.pt",
+    "rows": 1114,
+    "origin": "Part A frozen ImageNet features matched by image ID and path",
+    "reused_c2_cache": false,
+    "elapsed_seconds": 0.10460574994795024
+  }
+}

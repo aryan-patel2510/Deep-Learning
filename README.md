@@ -72,3 +72,19 @@ These means cover seeds 0, 1 and 2 on the official test split. The RTX 4090 runs
 | Tuned frozen ResNet18 + linear head | 81.64% | 0.7924 | 1.2 points |
 
 The tuned TextCNN used 64 filters per kernel size, 0.20 embedding dropout, 0.60 classifier dropout, 0.08 label smoothing and AdamW with learning rate 0.0007 and weight decay 0.06. Training was capped at seven epochs. The tuned image head used feature standardization and class weights fitted on training data, 0.25 dropout and AdamW with learning rate 0.001 and weight decay 0.03. The original image head achieved the higher test accuracy.
+
+## Part C2 generalisation to a new disaster
+
+[`partC2.ipynb`](partC2.ipynb) uses the Part A pairs and architectures in a separate experiment. The `part-C` branch descends from the completed `part-A` branch. Train on Harvey, Irma, Maria, Iraq–Iran and Sri Lanka, select checkpoints and the fusion configuration on California, and score Mexico after selection. Compare the training majority, BiLSTM text-only and frozen ResNet18 image-only baselines with uniform fusion and event-balanced fusion. Both fusion configurations draw 10,399 training examples per epoch and share the same classifier, optimiser and stopping rules.
+
+Use the Part A environment above and run the following from the repository root. The notebook uses `checkpoints/part_c2_features/` for features in C2 split order. To build that cache from an existing Part A run, set `PART_C2_PART_A_CACHE` to the directory containing its three `resnet18_feats_*.pt` files. Otherwise the notebook extracts features from the local images using frozen ImageNet ResNet18.
+
+```bash
+mkdir -p checkpoints/part_c2_final
+PART_C2_DEVICE=cpu PART_C2_CPU_THREADS=4 .venv/bin/python -m nbconvert \
+  --to notebook --execute --ExecutePreprocessor.kernel_name=crisismmd-part-a \
+  --ExecutePreprocessor.timeout=-1 --output-dir checkpoints/part_c2_final \
+  --output partC2.executed partC2.ipynb
+```
+
+[`results/part_c2/`](results/part_c2/) contains the overlap audit, California selection, Mexico metrics and predictions, confusion matrices, learning curves and actual source-event draws. California selected uniform fusion. Its mean Mexico macro-F1 was 0.7706, compared with 0.7677 for event-balanced fusion and 0.7713 for image only. The run used four threads on an Apple M1 Pro and the existing Part A feature cache. The selected uniform-fusion checkpoint is saved locally at `checkpoints/part_c2_final/fusion_uniform_seed0_best.pt`.

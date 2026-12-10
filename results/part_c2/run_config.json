@@ -1,0 +1,42 @@
+{
+  "fit": {
+    "experiment": "part-c2-v1",
+    "split_sha256": {
+      "train": "0227525a84d7bc31b9e7a7c44799860e347b49b3dbdde39ed96b48a33ccd1386",
+      "dev": "6c0e078ea7472e3cc22618f6c67414773934e64979a988a9c7607c12521290c8"
+    },
+    "train_dev_features_sha256": {
+      "train": "452e10be2731008515c62df1920adbd0e1da04aaabaff00c820fb01b4cea5657",
+      "dev": "4d8b0605f47f83191b2c03c09812e4bc2b62c92c4a76bcc7ea80b51734595a33"
+    },
+    "seeds": [
+      0,
+      1,
+      2
+    ],
+    "batch_size": 64,
+    "max_epochs": 20,
+    "patience": 3,
+    "optimizer": "Adam",
+    "learning_rate": 0.001,
+    "loss": "unweighted cross-entropy",
+    "embedding_width": 128,
+    "max_tokens": 64,
+    "text_width": 96,
+    "fusion_hidden": 128,
+    "dropout": 0.5,
+    "sampler": "inverse source-event frequency with replacement",
+    "device": "cpu",
+    "cpu_threads": 4,
+    "torch": "2.14.1"
+  },
+  "hardware": {
+    "cpu": "Apple M1 Pro",
+    "device": "cpu",
+    "accelerator": null,
+    "memory_gib": 16.0,
+    "python": "3.13.5",
+    "vision": "0.29.1",
+    "platform": "macOS-26.6.2-arm64-arm-64bit-Mach-O"
+  }
+}

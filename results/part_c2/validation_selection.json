@@ -1,0 +1,37 @@
+{
+  "selection_split": "California validation only",
+  "hypothesis": "Event-balanced sampling improves transfer macro-F1 relative to uniform fusion.",
+  "mean_validation_macro_f1": {
+    "text_bilstm": 0.5839651383763563,
+    "image_only": 0.7495325461810979,
+    "fusion_uniform": 0.7349162546962759,
+    "fusion_balanced": 0.7321668859443906
+  },
+  "validation_selected_fusion": "fusion_uniform",
+  "representative_seeds": {
+    "text_bilstm": {
+      "seed": 2,
+      "checkpoint": "checkpoints/part_c2_final/text_bilstm_seed2_best.pt",
+      "epoch": 3,
+      "validation_macro_f1": 0.5808369841826609
+    },
+    "image_only": {
+      "seed": 1,
+      "checkpoint": "checkpoints/part_c2_final/image_only_seed1_best.pt",
+      "epoch": 5,
+      "validation_macro_f1": 0.7512823611558707
+    },
+    "fusion_uniform": {
+      "seed": 0,
+      "checkpoint": "checkpoints/part_c2_final/fusion_uniform_seed0_best.pt",
+      "epoch": 1,
+      "validation_macro_f1": 0.7411913823955463
+    },
+    "fusion_balanced": {
+      "seed": 0,
+      "checkpoint": "checkpoints/part_c2_final/fusion_balanced_seed0_best.pt",
+      "epoch": 1,
+      "validation_macro_f1": 0.7313137602419191
+    }
+  }
+}

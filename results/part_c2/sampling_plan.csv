@@ -1,0 +1,6 @@
+event,source_rows,uniform_expected_share,event_balanced_expected_share
+hurricane_harvey,3157,0.30358688335416867,0.2
+hurricane_irma,2782,0.26752572362727184,0.2
+hurricane_maria,3101,0.29820175016828543,0.2
+iraq_iran_earthquake,500,0.04808154630252909,0.2
+srilanka_floods,859,0.08260409654774498,0.2

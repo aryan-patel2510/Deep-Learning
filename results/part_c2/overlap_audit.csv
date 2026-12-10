@@ -1,0 +1,4 @@
+left_split,right_split,tweet_id,image_id,image,shared_image_hashes,right_rows_with_matching_image_hash,shared_normalised_tweets,right_rows_with_matching_normalised_tweet
+train,dev,0,0,0,1,2,0,0
+train,test,0,0,0,1,2,0,0
+dev,test,0,0,0,0,0,0,0
