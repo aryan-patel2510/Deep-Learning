@@ -1,0 +1,26 @@
+{
+  "train": {
+    "cache": "checkpoints/part_a_beachcomber_2026-12-04/checkpoints/part_a_cuda/resnet18_feats_train.pt",
+    "reused": true,
+    "rows": 9601,
+    "original_extraction_seconds": 34.91077795899764,
+    "extraction_device": "unspecified in legacy cache",
+    "session_seconds": 0.05989558401051909
+  },
+  "dev": {
+    "cache": "checkpoints/part_a_beachcomber_2026-12-04/checkpoints/part_a_cuda/resnet18_feats_dev.pt",
+    "reused": true,
+    "rows": 1573,
+    "original_extraction_seconds": 5.419763297992176,
+    "extraction_device": "unspecified in legacy cache",
+    "session_seconds": 0.008138707955367863
+  },
+  "test": {
+    "cache": "checkpoints/part_a_beachcomber_2026-12-04/checkpoints/part_a_cuda/resnet18_feats_test.pt",
+    "reused": true,
+    "rows": 1534,
+    "original_extraction_seconds": 5.312708648008993,
+    "extraction_device": "unspecified in legacy cache",
+    "session_seconds": 2.0329546249704435
+  }
+}

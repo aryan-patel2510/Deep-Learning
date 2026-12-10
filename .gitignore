@@ -6,6 +6,7 @@
 /checkpoints/
 /.venv/
 *.pt
+!/results/part_a/fusion_bilstm_seed0_best.pt
 *.pth
 *.ckpt
 __pycache__/

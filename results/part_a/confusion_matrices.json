@@ -1,0 +1,73 @@
+{
+  "labels": [
+    "not_informative",
+    "informative"
+  ],
+  "models": {
+    "majority": {
+      "seed": null,
+      "counts": [
+        [
+          0,
+          504
+        ],
+        [
+          0,
+          1030
+        ]
+      ]
+    },
+    "text_cnn": {
+      "seed": 0,
+      "counts": [
+        [
+          352,
+          152
+        ],
+        [
+          111,
+          919
+        ]
+      ]
+    },
+    "image_only": {
+      "seed": 1,
+      "counts": [
+        [
+          355,
+          149
+        ],
+        [
+          123,
+          907
+        ]
+      ]
+    },
+    "fusion_text_cnn": {
+      "seed": 2,
+      "counts": [
+        [
+          420,
+          84
+        ],
+        [
+          95,
+          935
+        ]
+      ]
+    },
+    "fusion_bilstm": {
+      "seed": 0,
+      "counts": [
+        [
+          420,
+          84
+        ],
+        [
+          99,
+          931
+        ]
+      ]
+    }
+  }
+}

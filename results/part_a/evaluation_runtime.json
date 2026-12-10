@@ -1,0 +1,5 @@
+{
+  "device": "cpu",
+  "evaluation_seconds": 41.66070554207545,
+  "per_run_test_seconds_column": "runs.csv:test_seconds"
+}

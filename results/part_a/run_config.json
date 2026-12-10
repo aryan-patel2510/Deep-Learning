@@ -1,0 +1,41 @@
+{
+  "fit": {
+    "experiment": "part-a-v1",
+    "split_sha256": {
+      "train": "e87dae90a02ec96143e52d035346fc0bf0b960dc3560885983fd01b4a961891d",
+      "dev": "34f70342ec8d71c9ac39385c05e891cc7fa46f245105bb20263720450987cf77"
+    },
+    "train_dev_features_sha256": {
+      "train": "137ccb9c214335f90da8a0b7cefa08e130c9daa7cfd28c6aafbdce4a50a78b0f",
+      "dev": "898e4dd2f09d67d3b553032cd8cda538c904587b316a2d96e98c0995f7eca1bd"
+    },
+    "seeds": [
+      0,
+      1,
+      2
+    ],
+    "batch_size": 64,
+    "max_epochs": 20,
+    "patience": 3,
+    "optimizer": "Adam",
+    "learning_rate": 0.001,
+    "loss": "unweighted cross-entropy",
+    "embedding_width": 128,
+    "max_tokens": 64,
+    "text_width": 96,
+    "fusion_hidden": 128,
+    "dropout": 0.5,
+    "device": "cpu",
+    "cpu_threads": 4,
+    "torch": "2.14.1"
+  },
+  "hardware": {
+    "cpu": "Apple M1 Pro",
+    "device": "cpu",
+    "accelerator": null,
+    "memory_gib": 16.0,
+    "python": "3.13.5",
+    "vision": "0.29.1",
+    "platform": "macOS-26.6.2-arm64-arm-64bit-Mach-O"
+  }
+}

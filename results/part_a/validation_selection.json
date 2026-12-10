@@ -1,0 +1,26 @@
+{
+  "text_cnn": {
+    "seed": 0,
+    "checkpoint": "checkpoints/part_a_final/text_cnn_seed0_best.pt",
+    "epoch": 6,
+    "validation_macro_f1": 0.7913258171832672
+  },
+  "image_only": {
+    "seed": 1,
+    "checkpoint": "checkpoints/part_a_final/image_only_seed1_best.pt",
+    "epoch": 3,
+    "validation_macro_f1": 0.7799545011978872
+  },
+  "fusion_text_cnn": {
+    "seed": 2,
+    "checkpoint": "checkpoints/part_a_final/fusion_text_cnn_seed2_best.pt",
+    "epoch": 3,
+    "validation_macro_f1": 0.8479412698507236
+  },
+  "fusion_bilstm": {
+    "seed": 0,
+    "checkpoint": "checkpoints/part_a_final/fusion_bilstm_seed0_best.pt",
+    "epoch": 3,
+    "validation_macro_f1": 0.8490336839565213
+  }
+}
