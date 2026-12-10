@@ -1,0 +1,41 @@
+{
+  "carbon_intensity_g_per_kwh": 130.96,
+  "carbon_source": "DESNZ 2026 reporting factors, UK electricity generated, location-based annual factor",
+  "carbon_methodology_url": "https://assets.publishing.service.gov.uk/media/6a2940543b15d05a7ce3202e/2026-GHG-conversion-factors-methodology-report.pdf#page=150",
+  "carbon_publication_url": "https://www.gov.uk/government/publications/greenhouse-gas-reporting-conversion-factors-2026",
+  "gpu_specification_url": "https://www.nvidia.com/en-gb/geforce/graphics-cards/40-series/rtx-4090/",
+  "profiles": {
+    "cpu_active": {
+      "hardware": "Apple M1 Pro CPU",
+      "device_count": 1,
+      "ram_gib": 16,
+      "low": {"cpu_w": 25, "cpu_utilisation": 0.35, "gpu_w": 0, "gpu_utilisation": 0, "ram_w": 3, "pue": 1.0},
+      "central": {"cpu_w": 35, "cpu_utilisation": 0.55, "gpu_w": 0, "gpu_utilisation": 0, "ram_w": 5, "pue": 1.0},
+      "high": {"cpu_w": 45, "cpu_utilisation": 0.75, "gpu_w": 0, "gpu_utilisation": 0, "ram_w": 7, "pue": 1.0}
+    },
+    "cpu_light": {
+      "hardware": "Apple M1 Pro CPU",
+      "device_count": 1,
+      "ram_gib": 16,
+      "low": {"cpu_w": 25, "cpu_utilisation": 0.10, "gpu_w": 0, "gpu_utilisation": 0, "ram_w": 3, "pue": 1.0},
+      "central": {"cpu_w": 35, "cpu_utilisation": 0.20, "gpu_w": 0, "gpu_utilisation": 0, "ram_w": 5, "pue": 1.0},
+      "high": {"cpu_w": 45, "cpu_utilisation": 0.35, "gpu_w": 0, "gpu_utilisation": 0, "ram_w": 7, "pue": 1.0}
+    },
+    "gpu_active": {
+      "hardware": "UCL Beachcomber, NVIDIA GeForce RTX 4090, 60 GB RAM as listed by the booking. Host CPU model unrecorded.",
+      "device_count": 1,
+      "ram_gib": null,
+      "low": {"cpu_w": 65, "cpu_utilisation": 0.08, "gpu_w": 450, "gpu_utilisation": 0.20, "ram_w": 8, "pue": 1.1},
+      "central": {"cpu_w": 65, "cpu_utilisation": 0.15, "gpu_w": 450, "gpu_utilisation": 0.40, "ram_w": 12, "pue": 1.2},
+      "high": {"cpu_w": 65, "cpu_utilisation": 0.25, "gpu_w": 450, "gpu_utilisation": 0.65, "ram_w": 20, "pue": 1.4}
+    },
+    "gpu_light": {
+      "hardware": "UCL Beachcomber, NVIDIA GeForce RTX 4090, 60 GB RAM as listed by the booking. Host CPU model unrecorded.",
+      "device_count": 1,
+      "ram_gib": null,
+      "low": {"cpu_w": 65, "cpu_utilisation": 0.05, "gpu_w": 450, "gpu_utilisation": 0.03, "ram_w": 8, "pue": 1.1},
+      "central": {"cpu_w": 65, "cpu_utilisation": 0.10, "gpu_w": 450, "gpu_utilisation": 0.07, "ram_w": 12, "pue": 1.2},
+      "high": {"cpu_w": 65, "cpu_utilisation": 0.20, "gpu_w": 450, "gpu_utilisation": 0.15, "ram_w": 20, "pue": 1.4}
+    }
+  }
+}

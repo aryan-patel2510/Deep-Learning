@@ -1,0 +1,153 @@
+{
+  "scope": "Parts A and C2 recorded activity. Excludes Part B.",
+  "carbon_intensity_g_per_kwh": 130.96,
+  "total": {
+    "activities": 194,
+    "timed_activities": 171,
+    "missing_runtime": 15,
+    "grouped_runtime": 8,
+    "runtime_seconds": 1206.93037119736,
+    "energy_kwh_low": 0.008978930980400803,
+    "emissions_kgco2e_low": 0.0011758808011932893,
+    "energy_kwh_central": 0.01893334045631068,
+    "emissions_kgco2e_central": 0.0024795102661584467,
+    "energy_kwh_high": 0.034559637365704256,
+    "emissions_kgco2e_high": 0.00452593010941263
+  },
+  "by_stage": {
+    "Development": {
+      "activities": 123,
+      "timed_activities": 114,
+      "missing_runtime": 9,
+      "grouped_runtime": 0,
+      "runtime_seconds": 461.7068588999674,
+      "energy_kwh_low": 0.006506101795753065,
+      "emissions_kgco2e_low": 0.0008520390911718215,
+      "energy_kwh_central": 0.013824855589483296,
+      "emissions_kgco2e_central": 0.0018105030879987326,
+      "energy_kwh_high": 0.025941880059306723,
+      "emissions_kgco2e_high": 0.0033973486125668086
+    },
+    "Final training": {
+      "activities": 12,
+      "timed_activities": 12,
+      "missing_runtime": 0,
+      "grouped_runtime": 0,
+      "runtime_seconds": 525.7455104991095,
+      "energy_kwh_low": 0.0017159749301012602,
+      "emissions_kgco2e_low": 0.00022472407684606105,
+      "energy_kwh_central": 0.003541480174889835,
+      "emissions_kgco2e_central": 0.0004637922437035728,
+      "energy_kwh_high": 0.0059511470980107535,
+      "emissions_kgco2e_high": 0.0007793622239554883
+    },
+    "Evaluation": {
+      "activities": 44,
+      "timed_activities": 30,
+      "missing_runtime": 6,
+      "grouped_runtime": 8,
+      "runtime_seconds": 44.82039521503384,
+      "energy_kwh_low": 0.00018948629522615003,
+      "emissions_kgco2e_low": 2.481512522281661e-05,
+      "energy_kwh_central": 0.00039506085613371847,
+      "emissions_kgco2e_central": 5.1737169719271775e-05,
+      "energy_kwh_high": 0.0006900569186180562,
+      "emissions_kgco2e_high": 9.036985406222065e-05
+    },
+    "Part C extension": {
+      "activities": 12,
+      "timed_activities": 12,
+      "missing_runtime": 0,
+      "grouped_runtime": 0,
+      "runtime_seconds": 171.4585235832492,
+      "energy_kwh_low": 0.0005596215700286605,
+      "emissions_kgco2e_low": 7.328804081095339e-05,
+      "energy_kwh_central": 0.0011549636658038313,
+      "emissions_kgco2e_central": 0.00015125404167366975,
+      "energy_kwh_high": 0.0019408152322270568,
+      "emissions_kgco2e_high": 0.00025416916281245536
+    },
+    "Artefact production": {
+      "activities": 3,
+      "timed_activities": 3,
+      "missing_runtime": 0,
+      "grouped_runtime": 0,
+      "runtime_seconds": 3.199083,
+      "energy_kwh_low": 7.746389291666667e-06,
+      "emissions_kgco2e_low": 1.0144671416366667e-06,
+      "energy_kwh_central": 1.698017e-05,
+      "emissions_kgco2e_central": 2.2237230632e-06,
+      "energy_kwh_high": 3.5738057541666665e-05,
+      "emissions_kgco2e_high": 4.680256015656667e-06
+    }
+  },
+  "by_part": {
+    "A": {
+      "activities": 156,
+      "timed_activities": 139,
+      "missing_runtime": 10,
+      "grouped_runtime": 7,
+      "runtime_seconds": 1028.0055105311192,
+      "energy_kwh_low": 0.008405516801924175,
+      "emissions_kgco2e_low": 0.00110078648037999,
+      "energy_kwh_central": 0.01774881301927071,
+      "emissions_kgco2e_central": 0.0023243845530036924,
+      "energy_kwh_high": 0.03256476820191276,
+      "emissions_kgco2e_high": 0.004264682043722495
+    },
+    "C2": {
+      "activities": 38,
+      "timed_activities": 32,
+      "missing_runtime": 5,
+      "grouped_runtime": 1,
+      "runtime_seconds": 178.92486066624082,
+      "energy_kwh_low": 0.0005734141784766275,
+      "emissions_kgco2e_low": 7.509432081329915e-05,
+      "energy_kwh_central": 0.0011845274370399716,
+      "emissions_kgco2e_central": 0.0001551257131547547,
+      "energy_kwh_high": 0.0019948691637914997,
+      "emissions_kgco2e_high": 0.0002612480656901348
+    }
+  },
+  "scenarios": {
+    "1": {
+      "activities": 194,
+      "timed_activities": 171,
+      "missing_runtime": 15,
+      "grouped_runtime": 8,
+      "runtime_seconds": 1206.93037119736,
+      "energy_kwh_low": 0.008978930980400803,
+      "emissions_kgco2e_low": 0.0011758808011932893,
+      "energy_kwh_central": 0.01893334045631068,
+      "emissions_kgco2e_central": 0.0024795102661584467,
+      "energy_kwh_high": 0.034559637365704256,
+      "emissions_kgco2e_high": 0.00452593010941263
+    },
+    "10": {
+      "activities": 194,
+      "timed_activities": 171,
+      "missing_runtime": 15,
+      "grouped_runtime": 8,
+      "runtime_seconds": 1206.93037119736,
+      "energy_kwh_low": 0.089407963147382,
+      "emissions_kgco2e_low": 0.011708866853781147,
+      "energy_kwh_central": 0.18849632909060457,
+      "emissions_kgco2e_central": 0.024685479257705575,
+      "energy_kwh_high": 0.34378275044988205,
+      "emissions_kgco2e_high": 0.04502178899891656
+    },
+    "100": {
+      "activities": 194,
+      "timed_activities": 171,
+      "missing_runtime": 15,
+      "grouped_runtime": 8,
+      "runtime_seconds": 1206.93037119736,
+      "energy_kwh_low": 0.8936982848171939,
+      "emissions_kgco2e_low": 0.11703872737965973,
+      "energy_kwh_central": 1.8841262154335434,
+      "emissions_kgco2e_central": 0.24674516917317685,
+      "energy_kwh_high": 3.43601388129166,
+      "emissions_kgco2e_high": 0.44998037789395584
+    }
+  }
+}
