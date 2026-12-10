@@ -4,6 +4,7 @@
 
 # Generated model artefacts
 /checkpoints/
+/.venv/
 *.pt
 *.pth
 *.ckpt
