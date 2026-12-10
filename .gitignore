@@ -7,6 +7,7 @@
 /.venv/
 *.pt
 !/results/part_a/fusion_bilstm_seed0_best.pt
+!/results/part_c2/fusion_uniform_seed0_best.pt
 *.pth
 *.ckpt
 __pycache__/

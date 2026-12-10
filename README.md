@@ -87,4 +87,6 @@ PART_C2_DEVICE=cpu PART_C2_CPU_THREADS=4 .venv/bin/python -m nbconvert \
   --output partC2.executed partC2.ipynb
 ```
 
-[`results/part_c2/`](results/part_c2/) contains the overlap audit, California selection, Mexico metrics and predictions, confusion matrices, learning curves and actual source-event draws. California selected uniform fusion. Its mean Mexico macro-F1 was 0.7706, compared with 0.7677 for event-balanced fusion and 0.7713 for image only. The run used four threads on an Apple M1 Pro and the existing Part A feature cache. The selected uniform-fusion checkpoint is saved locally at `checkpoints/part_c2_final/fusion_uniform_seed0_best.pt`.
+[`results/part_c2/`](results/part_c2/) contains the overlap audit, California selection, Mexico metrics and predictions, confusion matrices, learning curves and actual source-event draws. California selected uniform fusion. Its mean Mexico macro-F1 was 0.7706, compared with 0.7677 for event-balanced fusion and 0.7713 for image only. The run used four threads on an Apple M1 Pro and the existing Part A feature cache. The [selected uniform-fusion checkpoint](results/part_c2/fusion_uniform_seed0_best.pt) is published with the results.
+
+For a run with a different configuration, set `PART_C2_CHECKPOINT_DIR` and `PART_C2_RESULTS_DIR` to new directories.
