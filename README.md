@@ -59,6 +59,16 @@ Final metrics, predictions, learning curves, confusion matrices and six example 
 
 Set `PART_A_CHECKPOINT_DIR` and `PART_A_RESULTS_DIR` to new directories for a fresh reproduction that preserves the saved run. Keep the [dataset license](datasets/CrisisMMD_v2.0/licenses_by-nc-sa_4.0_legalcode.txt) with any redistribution.
 
+## Part A environmental impact
+
+The environmental report is at the end of [Part A](partA.ipynb). The run ledger, numeric summary and Matplotlib figure are in [`results/part_a/environmental/`](results/part_a/environmental/). To refresh the reports for the notebooks present in the current checkout without retraining, run:
+
+```bash
+.venv/bin/python environmental_impact.py --update-notebooks
+```
+
+The calculator uses the power, utilisation, PUE and UK carbon factor in [`environmental/assumptions.json`](environmental/assumptions.json). Adjust these profiles for different hardware. [`environmental/part_a_history.json`](environmental/part_a_history.json) contains the earlier Part A runs and their evidence sources. Leave unrecorded durations blank and state why. The notebooks time training and plot production separately. Use fresh checkpoint and results directories for additional experiments so their logs can be retained.
+
 ## Earlier Part A GPU tuning
 
 These means cover seeds 0, 1 and 2 on the official test split. The RTX 4090 runs used the full dataset. Tuning used the validation split for model selection before evaluating the selected settings on test.
