@@ -1,14 +1,32 @@
-# Large local assets; retain under datasets/ for training
-/datasets/CrisisMMD_v2.0/data_image/
-/datasets/pretrained/
+# Local datasets and downloads. Track the splits, checksums and licence.
+data_image/
+datasets/pretrained/
+datasets/download_failures.json
+datasets/**/*.part
+datasets/**/*.jpg
+datasets/**/*.jpeg
+datasets/**/*.png
+datasets/**/*.webp
+datasets/**/*.zip
+datasets/**/*.tar*
+*CrisisMMD*.zip
+*CrisisMMD*.tar*
 
-# Generated model artefacts
+# Local runs and large weights. Only the two published checkpoints are tracked.
 /checkpoints/
-/.venv/
+/part-b/runs/
+/results/part_a_cuda/
 *.pt
-!/results/part_a/fusion_bilstm_seed0_best.pt
 *.pth
 *.ckpt
+!/results/part_a/fusion_bilstm_seed0_best.pt
+!/results/part_c2/fusion_uniform_seed0_best.pt
+
+# Virtual environments, editor files and notebook scratch data
+.venv*/
 __pycache__/
+*.py[cod]
 .ipynb_checkpoints/
+*.executed.ipynb
 .DS_Store
+~$*.docx
