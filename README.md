@@ -124,3 +124,14 @@ PART_C2_DEVICE=cpu PART_C2_CPU_THREADS=4 \
 [`results/part_c2/`](results/part_c2/) contains the overlap audit, California selection, Mexico metrics and predictions, confusion matrices, learning curves and actual source-event draws. California selected uniform fusion. Its mean Mexico macro-F1 was 0.7706, compared with 0.7677 for event-balanced fusion and 0.7713 for image only. The run used four threads on an Apple M1 Pro and the existing Part A feature cache. The [selected uniform-fusion checkpoint](results/part_c2/fusion_uniform_seed0_best.pt) is published with the results.
 
 For a run with a different configuration, set `PART_C2_CHECKPOINT_DIR` and `PART_C2_RESULTS_DIR` to new directories.
+
+## Check the report figures and scores without training
+
+From a clean checkout of `part-C`, run the following with Python 3.11 or newer. The check uses only the standard library, the committed splits, checksums and prediction files.
+
+```bash
+python3 reports/analysis/check_evidence.py
+git diff --exit-code -- reports/analysis/diagnostics.json
+```
+
+The [evidence check](reports/analysis/check_evidence.py) matches every prediction to its pair and verifies each run's macro-F1. It then rebuilds the [report diagnostics](reports/analysis/diagnostics.json), including unknown-token rates, the effect of omitting exact image repeats, Part A decisions when the single models disagree, actual C2 sampling shares and paired changes by seed. An empty diff means the saved diagnostics were reproduced. This check does not retrain the models or modify the original results.

@@ -1,0 +1,183 @@
+{
+  "part_a": {
+    "text_coverage": {
+      "vocabulary_size": 6486,
+      "train": {
+        "pairs": 9601,
+        "distinct_tweets": 8293,
+        "non_padding_tokens": 134818,
+        "unknown_tokens": 6650,
+        "unknown_rate": 0.04932576
+      },
+      "dev": {
+        "pairs": 1573,
+        "distinct_tweets": 1573,
+        "non_padding_tokens": 21995,
+        "unknown_tokens": 2013,
+        "unknown_rate": 0.0915208
+      },
+      "test": {
+        "pairs": 1534,
+        "distinct_tweets": 1534,
+        "non_padding_tokens": 21434,
+        "unknown_tokens": 2046,
+        "unknown_rate": 0.09545582,
+        "most_frequent_unknown": {
+          "token": "vehicle",
+          "count": 5
+        }
+      }
+    },
+    "test_pairs_with_repeated_image": 29,
+    "test_pairs_after_exclusion": 1505,
+    "mean_test_scores": {
+      "fusion_bilstm": {
+        "f1_not_informative": 0.81859243,
+        "f1_informative": 0.91132253,
+        "macro_f1": 0.86495748,
+        "macro_f1_without_repeats": 0.86337865
+      },
+      "fusion_text_cnn": {
+        "f1_not_informative": 0.81799114,
+        "f1_informative": 0.90884872,
+        "macro_f1": 0.86341993,
+        "macro_f1_without_repeats": 0.8618296
+      },
+      "image_only": {
+        "f1_not_informative": 0.71855337,
+        "f1_informative": 0.87215958,
+        "macro_f1": 0.79535648,
+        "macro_f1_without_repeats": 0.79231967
+      },
+      "majority": {
+        "f1_not_informative": 0.0,
+        "f1_informative": 0.80343214,
+        "macro_f1": 0.40171607,
+        "macro_f1_without_repeats": 0.40159046
+      },
+      "text_cnn": {
+        "f1_not_informative": 0.7378841,
+        "f1_informative": 0.87804265,
+        "macro_f1": 0.80796338,
+        "macro_f1_without_repeats": 0.80744237
+      }
+    },
+    "fusion_cases": {
+      "median_validation_seeds": {
+        "text_cnn": 0,
+        "image_only": 1,
+        "fusion_text_cnn": 2
+      },
+      "single_models_disagree": 399,
+      "fusion_correct_when_singles_disagree": 297,
+      "image_alone_correct": 195,
+      "text_alone_correct": 204,
+      "fusion_keeps_image_correct": 150,
+      "fusion_keeps_text_correct": 147,
+      "fusion_correct_both_unimodal_wrong": 12,
+      "fusion_wrong_both_unimodal_correct": 21
+    }
+  },
+  "part_c2": {
+    "text_coverage": {
+      "vocabulary_size": 6829,
+      "train": {
+        "pairs": 10399,
+        "distinct_tweets": 9250,
+        "non_padding_tokens": 147846,
+        "unknown_tokens": 7429,
+        "unknown_rate": 0.05024823
+      },
+      "dev": {
+        "pairs": 1195,
+        "distinct_tweets": 1134,
+        "non_padding_tokens": 15336,
+        "unknown_tokens": 1592,
+        "unknown_rate": 0.10380803
+      },
+      "test": {
+        "pairs": 1114,
+        "distinct_tweets": 1016,
+        "non_padding_tokens": 15065,
+        "unknown_tokens": 1587,
+        "unknown_rate": 0.10534351,
+        "most_frequent_unknown": {
+          "token": "mexicoearthquake",
+          "count": 140
+        }
+      }
+    },
+    "test_pairs_with_repeated_image": 2,
+    "test_pairs_after_exclusion": 1112,
+    "mean_test_scores": {
+      "fusion_balanced": {
+        "f1_not_informative": 0.66086124,
+        "f1_informative": 0.87458272,
+        "macro_f1": 0.76772198,
+        "macro_f1_without_repeats": 0.76655631
+      },
+      "fusion_uniform": {
+        "f1_not_informative": 0.67632649,
+        "f1_informative": 0.86485062,
+        "macro_f1": 0.77058856,
+        "macro_f1_without_repeats": 0.7695893
+      },
+      "image_only": {
+        "f1_not_informative": 0.66385919,
+        "f1_informative": 0.87877,
+        "macro_f1": 0.7713146,
+        "macro_f1_without_repeats": 0.77016456
+      },
+      "majority": {
+        "f1_not_informative": 0.0,
+        "f1_informative": 0.83776734,
+        "macro_f1": 0.41888367,
+        "macro_f1_without_repeats": 0.41932115
+      },
+      "text_bilstm": {
+        "f1_not_informative": 0.48982857,
+        "f1_informative": 0.78600559,
+        "macro_f1": 0.63791708,
+        "macro_f1_without_repeats": 0.63631034
+      }
+    },
+    "event_mix": {
+      "informative_by_event": {
+        "hurricane_harvey": 0.71460247,
+        "hurricane_irma": 0.72429907,
+        "hurricane_maria": 0.58336021,
+        "iraq_iran_earthquake": 0.796,
+        "srilanka_floods": 0.26542491
+      },
+      "uniform_informative_rate": 0.6448697,
+      "balanced_expected_informative_rate": 0.61673733,
+      "fusion_uniform": {
+        "epochs": 17,
+        "draws": 176783,
+        "event_share": {
+          "hurricane_harvey": 0.30358688,
+          "hurricane_irma": 0.26752572,
+          "hurricane_maria": 0.29820175,
+          "iraq_iran_earthquake": 0.04808155,
+          "srilanka_floods": 0.0826041
+        }
+      },
+      "fusion_balanced": {
+        "epochs": 12,
+        "draws": 124788,
+        "event_share": {
+          "hurricane_harvey": 0.20360932,
+          "hurricane_irma": 0.20128538,
+          "hurricane_maria": 0.19832035,
+          "iraq_iran_earthquake": 0.19792769,
+          "srilanka_floods": 0.19885726
+        }
+      }
+    },
+    "balanced_minus_uniform_macro_f1_by_seed": {
+      "0": -0.00074463,
+      "1": -0.02312877,
+      "2": 0.01527365
+    }
+  }
+}
