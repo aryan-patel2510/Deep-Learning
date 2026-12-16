@@ -1,3 +1,5 @@
+"""Choose representative runs before testing and write per-pair and per-class results."""
+
 from collections import defaultdict
 from statistics import mean, median_low, stdev
 
@@ -133,6 +135,8 @@ def evaluate(args, selector, names, features, test_features):
     split = "test" if args.run_type == "final" else "dev"
     rows = []
     review_predictions = {}
+    # Compare the two Part B losses at the same seed for the four worked examples.
+    # Each model's confusion matrix still uses its own median validation run.
     review_groups = {"part-a": ("a-fusion-cnn", "a-text", "a-image"),
                      "part-b": ("b-fusion-weighted", "b-fusion-ce")}
     review_names = review_groups.get(selector, ())

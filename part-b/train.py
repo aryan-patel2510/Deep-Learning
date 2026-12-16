@@ -1,3 +1,5 @@
+"""Run feature extraction, training, evaluation or impact reporting from the command line."""
+
 import argparse
 import math
 import multiprocessing
@@ -35,6 +37,8 @@ def arguments():
     parser.add_argument("--lr", type=float, default=1e-3)
     parser.add_argument("--patience", type=int, default=3)
     parser.add_argument("--class-weight-power", type=float, default=1.0)
+    parser.add_argument("--cache-part", choices=("B", "shared"), default="shared",
+                        help="Use B to extract only the five-class split. Shared also includes Part A.")
     parser.add_argument("--cache-mode", choices=("train-dev", "test"), default="train-dev")
     parser.add_argument("--trial", help="Exploratory checkpoint namespace.")
     parser.add_argument("--threads", type=int, default=4)
@@ -101,12 +105,20 @@ def setup(args):
 
 
 def build_cache(args, path):
+    """Cache frozen features after checking that the stored rows belong to this split."""
+    paths = data.cache_paths(args.dataset, args.smoke, args.cache_mode, args.cache_part)
     if path.is_file() and not args.rerun_reason:
+        # A and B use different splits. Never silently reuse a cache from a different task.
+        saved = torch.load(path, map_location="cpu", weights_only=True)
+        if (saved["paths"] != paths or saved["smoke"] != args.smoke
+                or saved["weight_sha256"] != data.WEIGHT_SHA256):
+            raise ValueError(f"Different cache contents at {path}. Choose a fresh --output directory.")
         print(f"Reusing {path}", flush=True)
         return
     from torchvision.models import ResNet18_Weights, resnet18
 
-    with Run(args, f"resnet18-cache-{args.cache_mode}", "A/B/C1", "feature_extraction", None,
+    part = "B" if args.cache_part == "B" else "A/B/C1"
+    with Run(args, f"resnet18-cache-{args.cache_mode}", part, "feature_extraction", None,
              architecture="resnet18", modality="image") as run:
         weights = torch.load(data.check_weights(args.dataset), map_location="cpu", weights_only=True)
         model = resnet18(weights=None)
@@ -115,8 +127,9 @@ def build_cache(args, path):
         model.requires_grad_(False).eval().to(args.device)
         transform = ResNet18_Weights.IMAGENET1K_V1.transforms()
         run.begin_work()
-        paths = data.cache_paths(args.dataset, args.smoke, args.cache_mode)
-        full_count = len(data.cache_paths(args.dataset, False, args.cache_mode)) if args.smoke else len(paths)
+        full_count = len(paths)
+        if args.smoke:
+            full_count = len(data.cache_paths(args.dataset, False, args.cache_mode, args.cache_part))
         run.record.update(sample_count=len(paths), dataset_fraction=len(paths) / full_count,
                           available_split_count=full_count, split=f"shared_images_{args.cache_mode}")
         images = data.ImagePaths(args.dataset / "CrisisMMD_v2.0", paths, transform)

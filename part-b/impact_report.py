@@ -1,3 +1,5 @@
+"""Summarise the local experiment ledger and project larger data sizes."""
+
 from collections import defaultdict
 from statistics import mean
 

@@ -1,3 +1,5 @@
+"""Define the text, image and fusion architectures used in the coursework experiments."""
+
 from dataclasses import dataclass
 
 import torch
@@ -78,6 +80,8 @@ class TextEncoder(nn.Module):
 
 
 class CrisisModel(nn.Module):
+    """Apply the same 128-unit head to the chosen input or concatenated features."""
+
     def __init__(self, spec, vocabulary_size, classes):
         super().__init__()
         self.spec = spec

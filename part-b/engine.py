@@ -1,3 +1,5 @@
+"""Train each seed, select checkpoints on validation and score the saved models."""
+
 import hashlib
 import json
 import random
@@ -36,6 +38,7 @@ def checkpoint_pointer(args, name, seed):
 
 
 def loss_for(spec, targets, classes, device, class_weight_power):
+    """Use training frequencies only. The unweighted baseline keeps the same model."""
     weights = None
     if spec.method == "class_weighted":
         counts = torch.bincount(targets, minlength=classes).float()

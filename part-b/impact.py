@@ -1,3 +1,5 @@
+"""Record activity, timing and estimated operational emissions for individual runs."""
+
 import csv
 import json
 import os

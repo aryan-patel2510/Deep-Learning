@@ -5,3 +5,8 @@ scikit-learn>=1.5,<1.6
 Pillow>=10.4,<12
 psutil>=6,<8
 matplotlib>=3.8,<3.10
+# The notebook displays the published scores and can launch the training scripts.
+ipykernel>=6.29,<8
+nbconvert>=7.16,<8
+pandas>=2.2,<3
+requests>=2.31,<3

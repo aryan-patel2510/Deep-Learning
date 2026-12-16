@@ -1,3 +1,5 @@
+"""Read verified splits, fit a training vocabulary and align image vectors with each pair."""
+
 import csv
 import hashlib
 import re
@@ -15,7 +17,7 @@ FOLDERS = {
 }
 COUNTS = {
     "A": (9601, 1573, 1534), "B": (6126, 998, 955), "C1": (9601, 1573, 1534),
-    "C2": (10390, 1195, 1114), "C3": (13608, 2237, 2237),
+    "C2": (10399, 1195, 1114), "C3": (13608, 2237, 2237),
 }
 SPLITS = ("train", "dev", "test")
 BINARY = ("not_informative", "informative")
@@ -139,9 +141,11 @@ class ImagePaths(Dataset):
             return self.transform(image.convert("RGB"))
 
 
-def cache_paths(root, smoke, mode):
+def cache_paths(root, smoke, mode, cache_part="shared"):
+    """Return unique paths for the requested task and stage without reading other splits."""
+    parts = ("A", "B") if cache_part == "shared" else (cache_part,)
     splits = ("test",) if mode == "test" else ("train", "dev")
-    return sorted({row["image"] for part in ("A", "B") for split in splits
+    return sorted({row["image"] for part in parts for split in splits
                    for row in read_rows(root, part, split, smoke)})
 
 
