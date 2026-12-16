@@ -1,10 +1,15 @@
-"""Rebuild the Part A and C2 environmental reports from saved experiment evidence."""
+"""Rebuild the environmental logs, summaries and figures for Parts A and C2.
+
+The notebooks supply execution times. This script never rewrites them or the
+separate Word reports, so edits to the discussion survive a data refresh.
+"""
 
 import argparse
 import csv
 from datetime import datetime
 import json
 from pathlib import Path
+import sys
 
 ROOT = Path(__file__).resolve().parent
 CONFIG_DIR = ROOT / "environmental"
@@ -31,19 +36,23 @@ LEDGER_FIELDS = [
 
 
 def read_json(path):
+    """Load a saved experiment record or notebook."""
     return json.loads(path.read_text(encoding="utf-8"))
 
 
 def read_rows(path):
+    """Read the CSV without converting string identifiers to numbers."""
     with path.open(encoding="utf-8", newline="") as stream:
         return list(csv.DictReader(stream))
 
 
 def write_json(path, data):
+    """Write portable JSON and reject non-finite measurements."""
     path.write_text(json.dumps(data, ensure_ascii=False, indent=2, allow_nan=False) + "\n", encoding="utf-8")
 
 
 def write_rows(path, rows, fields):
+    """Export the ledger in a consistent column order, leaving unknowns blank."""
     with path.open("w", encoding="utf-8", newline="") as stream:
         writer = csv.DictWriter(stream, fieldnames=fields, lineterminator="\n")
         writer.writeheader()
@@ -73,27 +82,54 @@ def estimate(row, assumptions):
     }
     known = seconds is not None and not row.get("excluded", False)
     for bound in BOUNDS:
+        # One kWh equals 3,600,000 watt-seconds. The carbon factor is in grams per kWh.
         energy = seconds * power_watts(profile[bound]) / 3_600_000 if known else None
         result[f"energy_kwh_{bound}"] = energy
         result[f"emissions_kgco2e_{bound}"] = energy * factor / 1000 if known else None
     return result
 
 
-def notebook_seconds(notebook, condition):
-    """Recover active cell time from the originally executed notebook."""
-    times = []
+# Archived runs predate the timing tags. Use their stable cell IDs so an edit
+# to a comment or function name cannot silently remove an activity.
+ARCHIVED_CELLS = {
+    "impact-startup": {"e5c76e23", "ebefb2fa"},
+    "impact-preparation": {"3a551b08", "beea1dda", "adc01ed6", "b86686c8", "7f7e4830"},
+    "impact-plots": {"275773d2", "a3b84dac"},
+    "impact-cases": {"fcf0ba91"},
+}
+
+
+def notebook_seconds(notebook, tag):
+    """Sum recorded execution intervals for one activity, or return None.
+
+    Split cells can share one historical interval. Count that interval once.
+    After a fresh run each cell has its own interval, so all contribute.
+    """
+    intervals = {}
     for cell in notebook["cells"]:
-        if cell["cell_type"] != "code" or not condition("".join(cell["source"])):
+        if cell["cell_type"] != "code":
             continue
-        clocks = cell.get("metadata", {}).get("execution", {})
-        if "iopub.status.idle" in clocks and "iopub.execute_input" in clocks:
-            start = datetime.fromisoformat(clocks["iopub.execute_input"].replace("Z", "+00:00"))
-            end = datetime.fromisoformat(clocks["iopub.status.idle"].replace("Z", "+00:00"))
-            times.append((end - start).total_seconds())
-    return sum(times) if times else None
+        metadata = cell.get("metadata", {})
+        tags = metadata.get("tags", [])
+        # Explicit tags take precedence if a cell has moved to another stage.
+        tagged = any(label in ARCHIVED_CELLS for label in tags)
+        matches = tag in tags if tagged else cell.get("id") in ARCHIVED_CELLS[tag]
+        if not matches:
+            continue
+        clocks = metadata.get("execution", {})
+        if "iopub.execute_input" not in clocks or "iopub.status.idle" not in clocks:
+            continue
+
+        start = datetime.fromisoformat(clocks["iopub.execute_input"].replace("Z", "+00:00"))
+        end = datetime.fromisoformat(clocks["iopub.status.idle"].replace("Z", "+00:00"))
+        if end < start:
+            raise ValueError(f"Negative execution time for {tag} in cell {cell.get('id')}")
+        intervals[start, end] = (end - start).total_seconds()
+    return sum(intervals.values()) if intervals else None
 
 
 def activity(part, suffix, phase, model, seconds, source, reason, profile, **details):
+    """Describe one activity using the same fields as the training log."""
     return {
         "experiment_id": f"{part}-{suffix}", "part": part, "phase": phase,
         "run_type": "debug" if phase == "Development" else "final",
@@ -101,6 +137,67 @@ def activity(part, suffix, phase, model, seconds, source, reason, profile, **det
         "runtime_seconds": seconds, "runtime_source": source, "reason": reason,
         "power_profile": profile, "status": "completed", **details,
     }
+
+
+def feature_time(record):
+    """Get elapsed time for this session, ignoring any earlier extraction."""
+    return record["session_seconds"] if "session_seconds" in record else record["elapsed_seconds"]
+
+
+def feature_activity(part, split, record, light, active, actual):
+    """Charge a fresh feature pass at active power and a cache read at light power."""
+    cache = "Part A frozen features"
+    if part == "A":
+        extracted = not record["reused"]
+    else:
+        # C2 can remap Part A features even when its own cache is empty.
+        own_features = record["origin"] == "frozen ImageNet ResNet18 extraction"
+        extracted = own_features and not record["reused_c2_cache"]
+        if own_features:
+            cache = "C2 frozen features"
+
+    reason = (
+        "Extract frozen image features and save the cache."
+        if extracted else "Read, match or regroup frozen features for the current split."
+    )
+    return activity(
+        part, f"CACHE-{split}", "Evaluation" if split == "test" else "Development",
+        "ResNet18 feature extraction" if extracted else "ResNet18 cache access",
+        feature_time(record), "feature_cache.json", reason, active if extracted else light,
+        evaluation_rows=record["rows"], scaling="data",
+        cache_reuse="None" if extracted else cache,
+        model_family="Frozen ResNet18", **actual,
+    )
+
+
+def previous_extractions(feature):
+    """Count the original cost of reused Part A features once per device.
+
+    A freshly built cache already includes extraction in its session timer.
+    The archived Beachcomber cache predates device logging.
+    """
+    by_device = {}
+    for record in feature.values():
+        if record["reused"]:
+            by_device.setdefault(record["extraction_device"], []).append(record)
+
+    for device, records in by_device.items():
+        archived = device == "unspecified in legacy cache"
+        suffix = "CACHED-FEATURE-EXTRACTION"
+        source = "feature_cache.json:original_extraction_seconds"
+        reason = "One-off extraction of the frozen features reused by Part A."
+        if archived:
+            source += "; confirmed in Beachcomber GPU log"
+            reason = "One-off extraction on the RTX 4090. Both Parts A and C2 reused these frozen features."
+        else:
+            suffix += f"-{device}"
+        yield activity(
+            "A", suffix, "Development", "ResNet18 feature extraction",
+            sum(row["original_extraction_seconds"] for row in records),
+            source, reason, "gpu_active" if archived or device.startswith("cuda") else "cpu_active",
+            evaluation_rows=sum(row["rows"] for row in records),
+            scaling="data", model_family="Frozen ResNet18",
+        )
 
 
 def current_evidence(part, notebook_path, data_dir, test_rows):
@@ -128,34 +225,31 @@ def current_evidence(part, notebook_path, data_dir, test_rows):
         })
 
     runs = read_rows(data_dir / "runs.csv")
-    tokenised = "The row-level timer encloses the one held-out forward pass and probability calculation."
+    test_reason = "The row-level timer encloses the one held-out forward pass and probability calculation."
     test_total = 0.0
     for run in runs:
         model, seed = run["model"], run["seed"]
         seconds = float(run["test_seconds"])
         test_total += seconds
+        # Only the majority rule has a blank seed. Its time is already shared.
+        source = "runs.csv:test_seconds" if seed else "The shared evaluation timer includes the majority rule"
+        reason = test_reason if seed else "Deterministic training-majority rule, timed in the shared evaluation."
         rows.append(activity(
             part, f"TEST-{model}-{seed or 'majority'}", "Evaluation", model,
-            seconds if seed else None, "runs.csv:test_seconds" if seed else "The shared evaluation timer includes the majority rule",
-            tokenised if seed else "Deterministic training-majority rule, timed in the shared evaluation.", active,
+            seconds if seed else None, source, reason, active,
             evaluation_rows=test_rows, seed=int(seed) if seed else None,
             test_macro_f1=float(run["test_macro_f1"]), model_family=FAMILIES[model], scaling="data",
-            **({} if seed else {"runtime_covered_by": f"{part}-EVAL-SHARED"}), **actual,
+            runtime_covered_by=None if seed else f"{part}-EVAL-SHARED", **actual,
         ))
 
     feature = read_json(data_dir / "feature_cache.json")
-    feature_time = lambda record: record.get("session_seconds", record.get("elapsed_seconds"))
     evaluation = read_json(data_dir / "evaluation_runtime.json")
     elapsed = evaluation.get("evaluation_seconds", evaluation.get("elapsed_seconds"))
     for split, record in feature.items():
-        rows.append(activity(
-            part, f"CACHE-{split}", "Evaluation" if split == "test" else "Development",
-            "ResNet18 cache access", feature_time(record), "feature_cache.json",
-            "Read, match or regroup frozen features for the current split.", light,
-            evaluation_rows=record["rows"], scaling="data", cache_reuse="Part A frozen features",
-            model_family="Frozen ResNet18", **actual,
-        ))
+        rows.append(feature_activity(part, split, record, light, active, actual))
 
+    # The outer timer covers all held-out predictions and the test feature cache.
+    # Only the remaining time belongs to shared evaluation and export.
     remaining = max(0.0, elapsed - test_total - feature_time(feature["test"]))
     rows.append(activity(
         part, "EVAL-SHARED", "Evaluation", "Shared evaluation and exports", remaining,
@@ -165,20 +259,11 @@ def current_evidence(part, notebook_path, data_dir, test_rows):
     ))
 
     if part == "A":
-        original = sum(row["original_extraction_seconds"] for row in feature.values())
-        rows.append(activity(
-            part, "CACHED-FEATURE-EXTRACTION", "Development", "ResNet18 feature extraction", original,
-            "feature_cache.json:original_extraction_seconds; confirmed in Beachcomber GPU log",
-            "One-off extraction on the RTX 4090. Both Parts A and C2 reused these frozen features.",
-            "gpu_active", evaluation_rows=sum(row["rows"] for row in feature.values()),
-            scaling="data", model_family="Frozen ResNet18",
-        ))
+        rows.extend(previous_extractions(feature))
 
-    startup = notebook_seconds(notebook, lambda s: s.startswith("import html"))
-    preparation = notebook_seconds(notebook, lambda s: (
-        s.startswith("def read_split") or s.startswith("# Shared tweet preprocessing") or
-        s.startswith("# Reuse the Part A tokenisation") or s.startswith("# Each event receives")
-    ))
+    # Jupyter provides timings for work without its own per-run timer.
+    startup = notebook_seconds(notebook, "impact-startup")
+    preparation = notebook_seconds(notebook, "impact-preparation")
     rows.extend([
         activity(part, "STARTUP", "Development", "Notebook start-up", startup, "Notebook execution metadata",
                  "Python imports and model environment setup.", light, scaling="fixed", **actual),
@@ -186,12 +271,12 @@ def current_evidence(part, notebook_path, data_dir, test_rows):
                  "Read source data, fit vocabulary and prepare labels, tensors and any sampling weights.", light,
                  scaling="data", **actual),
     ])
-    future_timer = data_dir / "artefact_runtime.json"
-    if future_timer.is_file():
-        artefact_seconds = read_json(future_timer)["elapsed_seconds"]
+    plot_timer = data_dir / "artefact_runtime.json"
+    if plot_timer.is_file():
+        artefact_seconds = read_json(plot_timer)["elapsed_seconds"]
         artefact_source = "Notebook artefact timer"
     else:
-        artefact_seconds = notebook_seconds(notebook, lambda s: "fig, axes = plt.subplots(2, 3" in s)
+        artefact_seconds = notebook_seconds(notebook, "impact-plots")
         artefact_source = "Notebook plot-cell execution metadata"
     rows.append(activity(
         part, "PLOTS", "Artefact production", "Figures", artefact_seconds, artefact_source,
@@ -201,7 +286,7 @@ def current_evidence(part, notebook_path, data_dir, test_rows):
     if part == "A":
         rows.append(activity(
             part, "CASES", "Evaluation", "Fusion case selection",
-            notebook_seconds(notebook, lambda s: s.startswith("def choose_examples")),
+            notebook_seconds(notebook, "impact-cases"),
             "Notebook case-cell execution metadata", "Select and export six qualitative cases.",
             light, scaling="fixed", **actual,
         ))
@@ -226,19 +311,24 @@ def totals(rows, factor=1):
 
 
 def group_records(rows, field):
-    return {value: totals([row for row in rows if row[field] == value])
-            for value in sorted({row[field] for row in rows if not row.get("excluded")})}
+    """Summarise the recorded activities for each value of a ledger field."""
+    values = sorted({row[field] for row in rows if not row.get("excluded")})
+    return {value: totals([row for row in rows if row[field] == value]) for value in values}
 
 
 def performance(rows, summary):
+    """Compare mean test macro-F1 with total final training cost across seeds."""
     records = []
     for item in summary:
         model = item["model"]
-        training = [row for row in rows if row["model"] == model and row.get("training_activity") and
-                    row["phase"] in ("Final training", "Part C extension")]
-        t = totals(training)
+        training = [
+            row for row in rows
+            if row["model"] == model and row.get("training_activity")
+            and row["phase"] in ("Final training", "Part C extension")
+        ]
+        costs = totals(training)
         f1 = float(item["test_macro_f1_mean"])
-        energy, carbon = t["energy_kwh_central"], t["emissions_kgco2e_central"]
+        energy, carbon = costs["energy_kwh_central"], costs["emissions_kgco2e_central"]
         records.append({
             "model": model, "display_name": item["display_name"], "seeds": len(training),
             "macro_f1": f1, "energy_kwh": energy, "emissions_kgco2e": carbon,
@@ -249,11 +339,15 @@ def performance(rows, summary):
 
 
 def summarise(rows, model_summary):
+    """Separate training runs from supporting activities and scale only variable costs."""
     tracked = [row for row in rows if not row.get("excluded")]
     training = [row for row in tracked if row.get("training_activity")]
     model_counts = {kind: sum(row["run_type"] == kind for row in training) for kind in RUN_TYPES}
-    failed = totals([row for row in tracked if row["run_type"] == "failed"
-                     or row.get("unreported_exploration")])["energy_kwh_central"]
+    wasted = [
+        row for row in tracked
+        if row["run_type"] == "failed" or row.get("unreported_exploration")
+    ]
+    failed = totals(wasted)["energy_kwh_central"]
     budget = totals(training)["energy_kwh_central"]
     return {
         "total": totals(rows),
@@ -285,9 +379,15 @@ def plot_impact(path, part, report):
     low = [1000 * row["emissions_kgco2e_low"] for _, row in stages]
     high = [1000 * row["emissions_kgco2e_high"] for _, row in stages]
     fig, (workflow, tradeoff) = plt.subplots(1, 2, figsize=(11.5, 4.3), layout="constrained")
-    workflow.barh(names, central, xerr=[[x - l for x, l in zip(central, low)],
-                                         [h - x for h, x in zip(high, central)]],
-                  color="#26776c", error_kw={"ecolor": "#334155", "capsize": 3})
+    # Matplotlib expects distances from the central estimate on each side.
+    uncertainty = [
+        [value - lower for value, lower in zip(central, low)],
+        [upper - value for upper, value in zip(high, central)],
+    ]
+    workflow.barh(
+        names, central, xerr=uncertainty, color="#26776c",
+        error_kw={"ecolor": "#334155", "capsize": 3},
+    )
     workflow.invert_yaxis()
     workflow.set(title="By workflow stage · low–high power scenarios", xlabel="Estimated emissions (gCO₂e)")
     workflow.grid(axis="x", color="#e2e8f0")
@@ -308,178 +408,32 @@ def plot_impact(path, part, report):
     plt.close(fig)
 
 
-def stage_table(report):
-    lines = [
-        "| Stage | Activities | Timed seconds | Estimated kWh | Estimated kgCO₂e | Energy share |",
-        "| --- | ---: | ---: | ---: | ---: | ---: |",
-    ]
-    total = report["total"]
-    for name, row in [*report["by_stage"].items(), ("Total", total)]:
-        share = row["energy_kwh_central"] / total["energy_kwh_central"]
-        lines.append(
-            f"| {name} | {row['activities']} | {row['runtime_seconds']:.1f} | "
-            f"{row['energy_kwh_central']:.5f} | {row['emissions_kgco2e_central']:.6f} | {share:.1%} |"
-        )
-    return "\n".join(lines)
-
-
-def family_table(report):
-    lines = [
-        "| Model family | Training runs | Training kWh | All attributed kWh | All attributed kgCO₂e |",
-        "| --- | ---: | ---: | ---: | ---: |",
-    ]
-    for name, row in report["training_only_by_family"].items():
-        attributed = report["by_family"][name]
-        lines.append(
-            f"| {name} | {row['activities']} | {row['energy_kwh_central']:.5f} | "
-            f"{attributed['energy_kwh_central']:.5f} | {attributed['emissions_kgco2e_central']:.6f} |"
-        )
-    return "\n".join(lines)
-
-
-def performance_table(report):
-    lines = [
-        "| Final model | Seeds | Test macro-F1 | Training kWh | Training kgCO₂e | F1/kWh | F1/kgCO₂e |",
-        "| --- | ---: | ---: | ---: | ---: | ---: | ---: |",
-    ]
-    for row in report["performance"]:
-        efficiency = f"{row['f1_per_kwh']:,.0f} | {row['f1_per_kgco2e']:,.0f}" if row["seeds"] else "— | —"
-        lines.append(
-            f"| {row['display_name']} | {row['seeds']} | {row['macro_f1']:.4f} | "
-            f"{row['energy_kwh']:.5f} | {row['emissions_kgco2e']:.6f} | {efficiency} |"
-        )
-    return "\n".join(lines)
-
-
-def scenario_table(report):
-    lines = [
-        "| Dataset scale | Approx. replay | Estimated kWh | Estimated kgCO₂e |",
-        "| --- | --- | ---: | ---: |",
-    ]
-    for factor, row in report["scenarios"].items():
-        label = "Recorded activity" if factor == "1" else "Same runs and completed epochs"
-        lines.append(
-            f"| {factor}× | {label} | {row['energy_kwh_central']:.5f} "
-            f"({row['energy_kwh_low']:.5f}–{row['energy_kwh_high']:.5f}) | "
-            f"{row['emissions_kgco2e_central']:.6f} |"
-        )
-    return "\n".join(lines)
-
-
-def report_markdown(part, directory, report, assumptions):
-    total = report["total"]
-    records = report["activity_counts_by_type"]
-    stage = max(report["by_stage"], key=lambda key: report["by_stage"][key]["energy_kwh_central"])
-    power_names = {
-        "cpu_active": "Mac active", "cpu_light": "Mac light",
-        "gpu_active": "UCL GPU active", "gpu_light": "UCL GPU light",
-    }
-    powers = [
-        "| Assumed profile | Low W | Central W | High W |",
-        "| --- | ---: | ---: | ---: |",
-    ]
-    for key, name in power_names.items():
-        if part == "C2" and key.startswith("gpu"):
-            continue
-        values = [f"{power_watts(assumptions['profiles'][key][bound]):.1f}" for bound in BOUNDS]
-        powers.append(f"| {name} | " + " | ".join(values) + " |")
-
-    if part == "A":
-        tuned = next(row for row in report["performance"] if row["model"] == "fusion_bilstm")
-        baseline = next(row for row in report["performance"] if row["model"] == "image_only")
-        marginal = (tuned["emissions_kgco2e"] - baseline["emissions_kgco2e"]) / (tuned["macro_f1"] - baseline["macro_f1"])
-        details = {
-            "boundary": "Part A includes CPU development checks, the earlier Beachcomber GPU benchmark, the GPU tuning sweep, the final CPU comparison, evaluation and recorded artefact work. The RTX 4090 image extraction is charged here once. Part C2 reused the vectors. The CPU runs used an Apple M1 Pro with 16 GiB RAM. The Beachcomber host CPU model and facility overhead were unrecorded.",
-            "work": "The exploratory block includes six earlier GPU benchmark seeds and 87 tuning runs. Two CPU image-extraction checks hit the 120-second notebook timeout. Those durations are floors. The CUDA smoke test also exercised checkpoint resumption. Rounded sub-second GPU and CPU smoke times remain blank where the console lacked adequate precision.",
-            "performance": f"The cached image head has high incremental efficiency. BiLSTM fusion raised macro-F1 from {baseline['macro_f1']:.4f} to {tuned['macro_f1']:.4f}, at about {marginal * 10:.2f} gCO₂e per additional 0.01 macro-F1. It used less training energy than TextCNN fusion. Earlier GPU tuning raised text accuracy from 82.16% to 82.79%, while the tuned image head’s accuracy fell from 82.20% to 81.64%.",
-            "mitigation": "Caching frozen image features avoided repeated image decoding and backbone inference for the image model, both fusion models and the tuning sweep. Keep development smoke tests small and stage the images before using the reserved GPU. The timed-out local feature checks show how a subset smoke test and local cache can prevent repeating I/O-heavy work. Validation early stopping and resumable checkpoints reduced repeated training while preserving the three required seeds.",
-        }
-    else:
-        image = next(row for row in report["performance"] if row["model"] == "image_only")
-        uniform = next(row for row in report["performance"] if row["model"] == "fusion_uniform")
-        balanced = next(row for row in report["performance"] if row["model"] == "fusion_balanced")
-        details = {
-            "boundary": "C2 covers the event-held-out preflight and cache checks, fresh CPU training, California checkpoint selection, Mexico evaluation and saved plots. Runs used an Apple M1 Pro with 16 GiB RAM. Only C2 cache access and regrouping are assigned here. The original GPU extraction is assigned once to Part A because it produced the vectors reused in this extension.",
-            "work": "The 12 learned runs cover text only, image only, uniform fusion and event-balanced fusion at seeds 0, 1 and 2. The notebook name error and later VS Code checkpoint mismatch occurred before training. The VS Code record times only the failed checkpoint check. The two cache probes have no separate timer. A short rerun verified the corrected checkpoint guard without training.",
-            "performance": f"The image-only head reached {image['macro_f1']:.4f} macro-F1 with the lowest incremental training energy. Uniform fusion reached {uniform['macro_f1']:.4f} and event-balanced fusion reached {balanced['macro_f1']:.4f}. Both fusion runs consumed more energy than image only, so image only dominates on the observed mean macro-F1 and incremental training energy. The macro-F1 differences are small relative to the spread across seeds. Balancing used less energy than uniform fusion because its validation scores stopped improving earlier.",
-            "mitigation": "Remapping frozen Part A features by image ID and path avoided a fresh ResNet18 pass. Persisting the source-event draw counts made the sampling comparison auditable without another fit. The checkpoint compatibility check now runs before new logs are written and catches a thread-count mismatch before a failed rerun can overwrite completed records. Keeping California-only early stopping and the same epoch draw budget preserved the validity of the intervention.",
-        }
-
-    report_dir = f"results/{directory}/environmental"
-    combined_link = " The [combined A and C2 subtotal](environmental/combined_totals.json) is also available." if part == "C2" else ""
-    return f"""## Environmental Impact of Model Development
-
-### Boundary and method
-
-{details['boundary']} The boundary excludes data transfer, unobserved reservation waiting, embodied hardware, displays, commuting and ordinary writing. It covers only the available A and C2 records.
-
-Estimated kWh equals elapsed hours multiplied by facility watts, divided by 1,000. Facility watts combine CPU and GPU power at assumed utilisation plus memory power, then apply PUE. These are engineering scenarios. No power was metered. Both locations are assumed to use UK electricity. The 2026 DESNZ annual generation factor is {assumptions['carbon_intensity_g_per_kwh']:.2f} gCO₂e/kWh, excluding network losses. [DESNZ methodology]({assumptions['carbon_methodology_url']})
-
-{chr(10).join(powers)}
-
-The [assumptions file](environmental/assumptions.json) lists power, utilisation and PUE. The 450 W GPU input is NVIDIA’s board rating. [NVIDIA RTX 4090 specifications]({assumptions['gpu_specification_url']})
-
-### Computational activity
-
-The ledger contains {records['debug']} debug, {records['exploratory']} exploratory, {records['final']} final and {records['failed']} failed activities. Its {report['training_runs']} training runs, including {report['final_training_runs']} final runs, completed {report['completed_epochs']:,} epochs. Timed activity totals {total['runtime_seconds']/60:.1f} minutes. Duration is unknown for {total['missing_runtime']} records and grouped for {total['grouped_runtime']}.
-
-{details['work']} Historical rows retain their evidence sources. Unknown durations remain blank and outside the subtotal.
-
-### Energy and emissions results
-
-The recorded estimate is **{total['energy_kwh_central']:.4f} kWh** and **{total['emissions_kgco2e_central']:.5f} kgCO₂e**. The power range is {total['energy_kwh_low']:.4f}–{total['energy_kwh_high']:.4f} kWh or {total['emissions_kgco2e_low']:.5f}–{total['emissions_kgco2e_high']:.5f} kgCO₂e. {stage} contributes the most energy. Only power and PUE vary in the range.
-
-{stage_table(report)}
-
-{family_table(report)}
-
-![Estimated emissions by workflow stage and final model performance versus training energy]({report_dir}/impact.png)
-
-### Relationship with model performance
-
-{details['performance']} Energy sums the three seeds, and test macro-F1 averages them. Workflow totals include shared extraction and evaluation. The majority rule has no training efficiency.
-
-{performance_table(report)}
-
-### Scaling analysis
-
-The scenarios keep hardware, batch size, epochs, seeds and search breadth fixed. Dataset growth scales tokenisation, image processing, training and predictions. Start-up and plotting stay fixed. At 1×, {report['fixed_energy_kwh']:.5f} kWh is fixed and {report['data_dependent_energy_kwh']:.5f} kWh is data-dependent. More seeds or configurations multiply the training cost. The frozen vectors alone grow from 26 MB to 260 MB and 2.6 GB, before storage overhead. A 100× run could need a different cache strategy.
-
-{scenario_table(report)}
-
-### Mitigation and reflection
-
-{details['mitigation']} The recorded wasted-compute ratio is **{report['wasted_compute_ratio_for_recorded_training']:.1%}**. Its numerator covers timed failures and identified unreported exploration. Untimed failures and undocumented work make it a partial measure. See the [experiment ledger]({report_dir}/run_log.csv) and [numeric summary]({report_dir}/summary.json).{combined_link}
-"""
-
-
-def add_reports(path, report):
-    """Update one tagged Markdown cell and leave executed model outputs untouched."""
-    import nbformat
-
-    notebook = nbformat.read(path, as_version=4)
-    tags = {"tags": ["environmental-impact"]}
-    cells = [cell for cell in notebook.cells if "environmental-impact" in cell.metadata.get("tags", [])]
-    if len(cells) > 1:
-        raise ValueError(f"More than one environmental report cell in {path}")
-    if cells:
-        cells[0].source = report
-    else:
-        notebook.cells.append(nbformat.v4.new_markdown_cell(report, metadata=tags))
-    nbformat.validate(notebook)
-    nbformat.write(notebook, path)
-
-
 def main():
+    """Refresh the data for each notebook available in this checkout."""
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--update-notebooks", action="store_true", help="Refresh the report cells from the saved logs.")
+    for name, directory, _ in PARTS.values():
+        parser.add_argument(
+            f"--{directory.replace('_', '-')}-notebook", type=Path,
+            help=f"Read execution times from this copy of {name}. The result directory is unchanged.",
+        )
+    parser.add_argument("--update-notebooks", action="store_true", help=argparse.SUPPRESS)
     options = parser.parse_args()
+    if options.update_notebooks:
+        print(
+            "--update-notebooks is deprecated. Only CSV, JSON and figure files are refreshed.",
+            file=sys.stderr,
+        )
+
     assumptions = read_json(CONFIG_DIR / "assumptions.json")
     all_rows = []
     for part, (name, directory, test_rows) in PARTS.items():
         data_dir = ROOT / "results" / directory
-        path = ROOT / name
+        supplied_path = getattr(options, f"{directory}_notebook")
+        path = supplied_path or ROOT / name
         if not path.is_file():
+            if supplied_path:
+                parser.error(f"Cannot read notebook at {path}")
+            # The standalone Part A branch has no Part C2 notebook.
             continue
         evidence = read_json(CONFIG_DIR / f"{directory}_history.json")
         if any(row["part"] != part for row in evidence):
@@ -495,8 +449,6 @@ def main():
         write_rows(output / "run_log.csv", rows, LEDGER_FIELDS)
         write_json(output / "summary.json", report)
         plot_impact(output / "impact.png", part, report)
-        if options.update_notebooks:
-            add_reports(path, report_markdown(part, directory, report, assumptions))
         all_rows.extend(rows)
         print(f"Part {part}: {len(rows)} records, {report['total']['energy_kwh_central']:.4f} estimated kWh.")
 
