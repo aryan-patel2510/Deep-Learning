@@ -1,6 +1,7 @@
-"""Rebuild the environmental logs, summaries and figures for Parts A and C2.
+"""Rebuild the environmental logs, summaries and figures for Parts A, B and C2.
 
-The notebooks supply execution times. This script never rewrites them or the
+The A and C2 notebooks supply execution times. Part B reads the run ledger written by
+part-b/impact.py and its earlier activity in environmental/part_b_history.json. This script never rewrites them or the
 separate Word reports, so edits to the discussion survive a data refresh.
 """
 
@@ -23,6 +24,15 @@ FAMILIES = {
     "fusion_bilstm": "BiLSTM fusion", "fusion_uniform": "Uniform fusion",
     "fusion_balanced": "Event-balanced fusion",
 }
+# Part B: the published run's own ledger, copied by part-b/publish.py.
+PART_B_DIR = ROOT / "results" / "part_b"
+PART_B_FAMILIES = {
+    "b-text": "TextCNN", "b-image": "Frozen ResNet18", "b-fusion-ce": "TextCNN fusion",
+    "b-fusion-weighted": "Weighted TextCNN fusion",
+}
+PART_B_NAMES = {"b-text": "TextCNN", "b-image": "Image only", "b-fusion-ce": "Fusion",
+                "b-fusion-weighted": "Weighted fusion"}
+PART_B_HARDWARE = "Linux virtual machine (aarch64, 4 vCPU) on an Apple M4 MacBook Air"
 LEDGER_FIELDS = [
     "experiment_id", "part", "task", "phase", "run_type", "model", "model_family", "seed",
     "registered_utc", "training_rows", "evaluation_rows", "dataset_fraction", "batch_size",
@@ -408,6 +418,73 @@ def plot_impact(path, part, report):
     plt.close(fig)
 
 
+def part_b_current(ledger_path):
+    """Convert each impact.py record of the published Part B run to the shared ledger fields.
+
+    Energy is re-estimated from elapsed time with the same power profiles as A and C2,
+    so the combined total uses one method. impact.py's measured-utilisation estimate
+    stays in results/part_b/environmental/impact_ledger.csv.
+    """
+    rows = []
+    for record in read_rows(ledger_path):
+        phase_name, run_type = record["phase"], record["run_type"]
+        final = run_type == "final"
+        if not final:
+            phase = "Development"
+        elif phase_name == "training":
+            phase = "Final training"
+        elif phase_name == "feature_extraction":
+            phase = "Evaluation" if record["split"].endswith("test") else "Development"
+        elif phase_name == "artefact_production":
+            phase = "Artefact production"
+        else:
+            phase = "Evaluation"
+        light = phase_name in ("artefact_production", "error_analysis")
+        name = record["experiment"]
+        extraction = phase_name == "feature_extraction"
+        number = lambda field, kind=float: kind(float(record[field])) if record.get(field) not in ("", None) else None
+        rows.append({
+            "experiment_id": f"B-{record['id']}", "part": "B", "task": "five-class humanitarian",
+            "phase": phase, "run_type": run_type,
+            "model": "ResNet18 feature extraction" if extraction else name,
+            "model_family": "Frozen ResNet18" if extraction else PART_B_FAMILIES.get(name, "Reports and figures"),
+            "seed": number("seed", int), "registered_utc": record["started_utc"],
+            "training_rows": number("sample_count", int) if phase_name == "training" else None,
+            "evaluation_rows": number("sample_count", int) if phase_name != "training" else None,
+            "dataset_fraction": number("dataset_fraction"), "batch_size": number("batch_size", int),
+            "epochs_run": number("completed_epochs", int) if phase_name == "training" else None,
+            "selected_epoch": number("selected_epoch", int),
+            "hardware": PART_B_HARDWARE, "ram_gib": 3.87,
+            "power_profile": "cpu_light" if light else "cpu_active",
+            "runtime_seconds": float(record["runtime_s"]),
+            "runtime_source": "part-b/impact.py run timer for the whole command step",
+            "validation_macro_f1": number("validation_macro_f1"), "test_macro_f1": number("test_macro_f1"),
+            "status": record["status"],
+            "cache_reuse": "Frozen ResNet18 features" if record.get("cache_reused") == "True" else "None",
+            "reason": "Published Part B run." if final else "Smoke test of the Part B pipeline before the final run.",
+            "training_activity": phase_name == "training", "unreported_exploration": False,
+            "scaling": "fixed" if light else "data",
+        })
+    return rows
+
+
+def part_b_report(assumptions):
+    """Estimate Part B with the shared method. Return None when its results are absent."""
+    ledger = PART_B_DIR / "environmental" / "impact_ledger.csv"
+    history = CONFIG_DIR / "part_b_history.json"
+    if not ledger.is_file() or not history.is_file():
+        return None
+    evidence = read_json(history) + part_b_current(ledger)
+    ids = [row["experiment_id"] for row in evidence]
+    if len(ids) != len(set(ids)) or any(row["part"] != "B" for row in evidence):
+        raise ValueError("Part B history has a duplicate ID or a row from another part")
+    rows = [estimate(row, assumptions) for row in evidence]
+    summary = [{"model": name, "display_name": PART_B_NAMES[name],
+                "test_macro_f1_mean": row["macro_f1_mean"]}
+               for row in read_rows(PART_B_DIR / "mean_std.csv") for name in [row["experiment"]]]
+    return rows, summarise(rows, summary)
+
+
 def main():
     """Refresh the data for each notebook available in this checkout."""
     parser = argparse.ArgumentParser(description=__doc__)
@@ -452,9 +529,21 @@ def main():
         all_rows.extend(rows)
         print(f"Part {part}: {len(rows)} records, {report['total']['energy_kwh_central']:.4f} estimated kWh.")
 
-    if {row["part"] for row in all_rows} == set(PARTS):
+    part_b = part_b_report(assumptions)
+    if part_b is not None:
+        rows, report = part_b
+        output = PART_B_DIR / "environmental"
+        write_rows(output / "run_log.csv", rows, LEDGER_FIELDS)
+        write_json(output / "summary.json", report)
+        plot_impact(output / "impact.png", "B", report)
+        all_rows.extend(rows)
+        print(f"Part B: {len(rows)} records, {report['total']['energy_kwh_central']:.4f} estimated kWh.")
+
+    parts = {row["part"] for row in all_rows}
+    if set(PARTS) <= parts:
+        named = " and ".join(sorted(parts)) if len(parts) == 2 else "A, B and C2"
         write_json(CONFIG_DIR / "combined_totals.json", {
-            "scope": "Parts A and C2 recorded activity. Excludes Part B.",
+            "scope": f"Parts {named} recorded activity." + ("" if "B" in parts else " Excludes Part B."),
             "carbon_intensity_g_per_kwh": assumptions["carbon_intensity_g_per_kwh"],
             "total": totals(all_rows),
             "by_stage": {phase: totals([r for r in all_rows if r["phase"] == phase]) for phase in STAGES},

@@ -1,0 +1,9 @@
+{
+  "candidate_runs": 39,
+  "running_or_unfinalized_runs": [],
+  "external_runs_require_manual_inclusion": true,
+  "wasted_compute_ratio_recorded_failed_training": 0.0,
+  "wasted_compute_note": "Numerator includes recorded failed training only. Add any reconstructed unreported exploratory training energy to the numerator and denominator.",
+  "comparison_exclusions": "Shared feature extraction, failed runs and tuning are in group totals. Model efficiency comparisons include linked training and evaluation only.",
+  "plot_coverage": "Plots use the ledger before creating this report. Tables also include the plot run."
+}

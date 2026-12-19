@@ -59,9 +59,11 @@ def cpu_name():
 
 
 def add_energy_arguments(parser):
-    parser.add_argument("--cpu-w", type=float, default=45)
+    # 35 W CPU and 5 W memory match the central Apple-laptop ratings in environmental/assumptions.json,
+    # so Part B estimates use the same power inputs as Parts A and C2.
+    parser.add_argument("--cpu-w", type=float, default=35)
     parser.add_argument("--gpu-w", type=float, default=60)
-    parser.add_argument("--ram-w", type=float, default=4)
+    parser.add_argument("--ram-w", type=float, default=5)
     parser.add_argument("--pue", type=float, default=1.0)
     parser.add_argument("--grid-intensity", type=float, default=GRID_FACTOR, help="g CO2e per kWh")
     parser.add_argument("--grid-source", default=GRID_SOURCE)

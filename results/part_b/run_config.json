@@ -1,0 +1,72 @@
+{
+  "task": "CrisisMMD v2.0 agreed-label humanitarian task, five classes",
+  "splits": "datasets/coursework_splits/part_b_5class (6,126 / 998 / 955 pairs)",
+  "dataset_sha256": {
+    "train": "1b5f9cb1995217ae074d428f6c5190f2789d2fbdd3124705f0c08ad245c2c25e",
+    "dev": "c36314b165909b82b90c53ee8bb02214537dfcca7d130d070a8c4eda94ae2b47"
+  },
+  "models": {
+    "b-text": "TextCNN",
+    "b-image": "Image only",
+    "b-fusion-ce": "Fusion",
+    "b-fusion-weighted": "Weighted fusion"
+  },
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "optimiser": "Adam",
+  "learning_rate": 0.001,
+  "batch_size": 64,
+  "epoch_budget": 20,
+  "early_stopping_patience": 3,
+  "class_weight": "N / (5 n_c) from training labels, power 1.0",
+  "selection": "Representative seed per model by median validation macro-F1; preferred model by mean validation macro-F1. Both chosen before test scoring.",
+  "representative_seeds": {
+    "b-text": 2,
+    "b-image": 0,
+    "b-fusion-ce": 2,
+    "b-fusion-weighted": 1
+  },
+  "selected_checkpoint": {
+    "file": "fusion_weighted_seed1_best.pt",
+    "experiment": "b-fusion-weighted",
+    "seed": 1,
+    "selected_epoch": 7,
+    "validation_macro_f1": 0.6890751368792625
+  },
+  "hardware": {
+    "device": "cpu",
+    "cpu": "aarch64",
+    "logical_cpu_count": 4,
+    "cpu_threads_for_torch": 4,
+    "gpu": null,
+    "gpu_count_used": 0,
+    "ram_gib": 3.87,
+    "python": "3.10.12",
+    "torch": "2.5.1",
+    "psutil": "7.2.2"
+  },
+  "hardware_note": "Linux virtual machine (aarch64, 4 vCPU, 3.9 GiB RAM) hosted on an Apple M4 MacBook Air; CPU only",
+  "commands": [
+    "part-b/train.py cache --cache-part B --device cpu --threads 4 --cpu-w 35 --ram-w 5 --output <output>",
+    "part-b/train.py part-b --device cpu --threads 4 --cpu-w 35 --ram-w 5 --output <output>",
+    "part-b/train.py cache --cache-part B --cache-mode test --device cpu --threads 4 --cpu-w 35 --ram-w 5 --output <output>",
+    "part-b/train.py part-b --stage evaluate --device cpu --threads 4 --cpu-w 35 --ram-w 5 --output <output>",
+    "part-b/train.py impact-report --device cpu --threads 4 --cpu-w 35 --ram-w 5 --output <output>",
+    "part-b/publish.py --run <output> --destination results/part_b --replace"
+  ],
+  "energy_method": "engineering_estimate_v1",
+  "energy_assumptions": {
+    "cpu_w_assumed": 35.0,
+    "gpu_w_assumed": 60,
+    "ram_w_assumed": 5.0,
+    "pue_assumed": 1.0,
+    "carbon_intensity_gco2e_per_kwh": 130.96,
+    "carbon_intensity_source": "UK DESNZ 2026 conversion factors, UK electricity generated, annual factor (2025 grid data). https://www.gov.uk/government/publications/greenhouse-gas-reporting-conversion-factors-2026",
+    "energy_sensitivity": 0.3,
+    "grid_sensitivity": 0.25
+  },
+  "ledger_records": 28
+}

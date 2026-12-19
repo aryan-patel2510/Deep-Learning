@@ -22,7 +22,7 @@ We report mean test macro-F1 over seeds 0, 1 and 2. The ± values are sample sta
 
 **Part A.** TextCNN scored 0.8080 and the frozen image baseline scored 0.7954. Combining them raised macro-F1 to 0.8634. BiLSTM fusion reached 0.8650 ± 0.0041 and 88.09% accuracy. The difference between the two fusion models was smaller than the variation across seeds. See the [six examples](results/part_a/fusion_examples.csv) and the [confusion matrices](results/part_a/confusion_matrices.png).
 
-**Part B.** Ordinary fusion reached 0.6939 ± 0.0023 and weighted fusion reached 0.6944 ± 0.0123. Accuracy fell from 82.02% to 81.22% with weighting. Ordinary fusion identified 3 of the 9 affected individuals in each run. Weighted fusion identified 3, 5 and 2. The [paired comparison](results/part_b/model_comparison.png) shows why the small gain in the mean needs care.
+**Part B.** Weighted fusion reached 0.7231 ± 0.0170, compared with 0.6713 ± 0.0301 for ordinary fusion, 0.6140 for images and 0.5019 for text. Weighting improved every paired seed and raised accuracy from 81.82% to 82.09%. It found 5, 4 and 2 of the 9 affected individuals, against 3, 0 and 2. See the [paired comparison](results/part_b/model_comparison.png), [confusion matrices](results/part_b/confusion_matrices.png) and [per-class scores](results/part_b/per_class_mean_std.csv).
 
 **Part C2.** California validation favoured uniform fusion over event balancing. On the Mexico earthquake, image features alone scored 0.7713, uniform fusion 0.7706 ± 0.0065 and balanced fusion 0.7677 ± 0.0139. Balancing increased informative recall but reduced macro-F1 on average. See the [event exposure](results/part_c2/source_event_exposure.png) and [overlap checks](results/part_c2/overlap_audit.csv).
 
@@ -30,11 +30,11 @@ We report mean test macro-F1 over seeds 0, 1 and 2. The ± values are sample sta
 
 - **Part A** · [Evaluation report](reports/partA.docx) · [Predictions](results/part_a/predictions.csv) · [Learning curves](results/part_a/learning_curves.png) · [Selected BiLSTM fusion checkpoint, seed 0](results/part_a/fusion_bilstm_seed0_best.pt)
 
-- **Part B** · [Training code](part-b/train.py) · [Evaluation code](part-b/evaluation.py) · [All 12 runs](results/part_b/results_by_seed.csv) · [Summary](results/part_b/mean_std.csv)
+- **Part B** · [Training code](part-b/train.py) · [Evaluation code](part-b/evaluation.py) · [All 12 runs](results/part_b/results_by_seed.csv) · [Summary](results/part_b/mean_std.csv) · [Predictions](results/part_b/predictions.csv) · [Per-class scores](results/part_b/per_class_mean_std.csv) · [Confusion matrices](results/part_b/confusion_matrices.png) · [Learning curves](results/part_b/learning_curves.png) · [Worked errors](results/part_b/review_cases.csv) · [Run configuration](results/part_b/run_config.json) · [Selected weighted fusion checkpoint, seed 1](results/part_b/fusion_weighted_seed1_best.pt)
 
 - **Part C2** · [Evaluation report](reports/partC2.docx) · [Predictions](results/part_c2/predictions.csv) · [Learning curves](results/part_c2/learning_curves.png) · [Confusion matrices](results/part_c2/confusion_matrices.png) · [Selected uniform fusion checkpoint, seed 0](results/part_c2/fusion_uniform_seed0_best.pt)
 
-**Part B evidence still to add.** The validation scores identify weighted fusion as the preferred model. Its median run used seed 2 and selected epoch 6. The checkpoint itself, per-pair predictions, per-class scores, confusion matrices, curves and run logs have yet to be supplied. The notebook checks the published scores directly. Any fresh runs are kept separate.
+**Part B run.** The published Part B results come from one complete run of the code in [part-b](part-b/) on a Linux virtual machine (aarch64, four CPU threads) hosted on an Apple M4 MacBook Air. Validation chose weighted fusion before testing. Its median run used seed 1 and selected epoch 7.
 
 ### Check the binary results without training
 
@@ -63,7 +63,7 @@ python3 -m venv .venv
 
 ### Five-class experiment
 
-The [Part B requirements](part-b/requirements.txt) were checked with Python 3.10. Python 3.11 or 3.12 can also be used with these pins. The original score tables record durations, but contain no hardware information.
+The [Part B requirements](part-b/requirements.txt) were checked with Python 3.10. Python 3.11 or 3.12 can also be used with these pins. The published run used Python 3.10.12 with exactly these pins. Its [run configuration](results/part_b/run_config.json) records the hardware and commands.
 
 ```bash
 python3.10 -m venv .venv-b
@@ -131,7 +131,7 @@ PART_B_MODE=full .venv-b/bin/python -m nbconvert \
   --output partB.executed partB.ipynb
 ```
 
-New results go to `checkpoints/reproduction/part_b/final/evaluation/part-b/`. Each model has a directory for each evaluation run. The selection file records the run and epoch. Look under `final/<experiment>/seed-<seed>/<run_id>/` for the corresponding weights and learning curve. Set `PART_B_OUTPUT_DIR` to start in another folder.
+New results go to `checkpoints/reproduction/part_b/final/evaluation/part-b/`. Each model has a directory for each evaluation run. The selection file records the run and epoch. Look under `final/<experiment>/seed-<seed>/<run_id>/` for the corresponding weights and learning curve. Set `PART_B_OUTPUT_DIR` to start in another folder. [publish.py](part-b/publish.py) then collects the tables, predictions, figures, selected checkpoint and energy report in `published/` inside that folder. The full notebook run calls it automatically. Add `--destination results/part_b --replace` only to replace the published evidence.
 
 <details>
 <summary>Run Part B directly from the command line</summary>
@@ -146,6 +146,7 @@ OUT=checkpoints/reproduction/part_b
 "$PY" part-b/train.py cache --cache-part B --cache-mode test --device cpu --output "$OUT"
 "$PY" part-b/train.py part-b --stage evaluate --device cpu --output "$OUT"
 "$PY" part-b/train.py impact-report --device cpu --output "$OUT"
+"$PY" part-b/publish.py --run "$OUT"
 ```
 
 </details>
@@ -218,7 +219,7 @@ The tuned TextCNN used 64 filters per kernel size, 0.20 embedding dropout, 0.60 
 
 ## Environmental impact
 
-The [combined estimate](environmental/combined_totals.json) covers **A and C2 only**. Recorded work used an estimated 0.0189 kWh, equivalent to 2.48 g CO₂e. Varying power assumptions gives 1.18–4.53 g CO₂e. Missing durations are excluded and shared feature extraction is counted once. The estimates use [power assumptions](environmental/assumptions.json) and recorded timings. See the [Part A ledger](results/part_a/environmental/run_log.csv) and [C2 ledger](results/part_c2/environmental/run_log.csv).
+The [combined estimate](environmental/combined_totals.json) covers **Parts A, B and C2**. Recorded work used an estimated 0.0223 kWh, equivalent to 2.92 g CO₂e. Varying power assumptions gives 1.39–5.27 g CO₂e. A and C2 account for 0.0189 kWh and Part B for 0.0034 kWh. Missing durations are excluded and shared feature extraction is counted once. The estimates use [power assumptions](environmental/assumptions.json) and recorded timings. See the [Part A ledger](results/part_a/environmental/run_log.csv), [Part B ledger](results/part_b/environmental/run_log.csv) and [C2 ledger](results/part_c2/environmental/run_log.csv).
 
 To regenerate the summaries and plots from the published records, run the following. It rewrites the derived environmental files without training. Separate reproduction directories are excluded.
 
@@ -226,7 +227,7 @@ To regenerate the summaries and plots from the published records, run the follow
 .venv/bin/python environmental_impact.py
 ```
 
-Part B records new activity through [impact.py](part-b/impact.py). Its [report generator](part-b/impact_report.py) reads that run directory. The original training durations alone cannot establish the energy used by the team’s machine.
+Part B records each activity through [impact.py](part-b/impact.py) and summarises the run with [impact_report.py](part-b/impact_report.py). For the group total, `environmental_impact.py` re-estimates every Part B activity from its elapsed time with the same power profiles as A and C2. Part B's 76 activities used an estimated 0.0034 kWh, or 0.45 g CO₂e (0.22–0.75 g). They cover the published run, the smoke tests, the earlier run of the same code, an independent image-only implementation and five untimed steps, all listed in the [Part B history](environmental/part_b_history.json). The published run's own estimate from measured CPU utilisation, 0.0028 kWh, is kept in [impact_ledger.csv](results/part_b/environmental/impact_ledger.csv) with its [stage totals](results/part_b/environmental/by_stage.csv) and [10× and 100× projections](results/part_b/environmental/scenarios_1x_10x_100x.csv).
 
 ## Sources and licence
 
