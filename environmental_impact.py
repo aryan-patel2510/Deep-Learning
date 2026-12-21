@@ -1,8 +1,7 @@
 """Rebuild the environmental logs, summaries and figures for Parts A, B and C2.
 
-The A and C2 notebooks supply execution times. Part B reads the run ledger written by
-part-b/impact.py and its earlier activity in environmental/part_b_history.json. This script never rewrites them or the
-separate Word reports, so edits to the discussion survive a data refresh.
+Use the recorded A and C2 timings, the Part B run ledger and the activity
+histories in environmental/. Regenerating the estimates leaves these inputs intact.
 """
 
 import argparse

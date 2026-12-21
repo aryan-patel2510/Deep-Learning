@@ -1,6 +1,6 @@
 """Rebuild diagnostics.json from saved results, splits and image checksums.
 
-Run with python3 reports/analysis/check_evidence.py. No training, image files
+Run with python3 check_evidence.py. No training, image files
 or third-party packages are needed. Rates are fractions, not percentages.
 """
 
@@ -12,8 +12,7 @@ from collections import Counter, defaultdict
 from pathlib import Path
 from statistics import mean
 
-HERE = Path(__file__).resolve().parent
-ROOT = HERE.parents[1]
+ROOT = Path(__file__).resolve().parent
 DATA = ROOT / "datasets"
 LABELS = ("not_informative", "informative")
 SEEDS = ("0", "1", "2")
@@ -84,7 +83,9 @@ def fusion_cases(predictions, runs):
     """Compare TextCNN fusion with both unimodal predictions on the same pairs."""
     medians, correct = {}, {}
     for model in ("text_cnn", "image_only", "fusion_text_cnn"):
-        scores = [(float(r["validation_macro_f1"]), r["seed"]) for r in runs if r["model"] == model]
+        scores = [
+            (float(r["validation_macro_f1"]), r["seed"]) for r in runs if r["model"] == model
+        ]
         seed = sorted(scores)[1][1]
         medians[model] = int(seed)
         correct[model] = {
@@ -168,20 +169,89 @@ def analyse(part):
     for model in sorted({r["model"] for r in runs}):
         keys = [(model, seed) for seed in (("",) if model == "majority" else SEEDS)]
         output["mean_test_scores"][model] = {
-            **{f"f1_{label}": round(mean(class_scores[k][label] for k in keys), 8) for label in LABELS},
+            **{
+                f"f1_{label}": round(mean(class_scores[k][label] for k in keys), 8)
+                for label in LABELS
+            },
             "macro_f1": round(mean(macro[k] for k in keys), 8),
             "macro_f1_without_repeats": round(mean(sensitivity[k] for k in keys), 8),
         }
     if is_a:
         output["fusion_cases"] = fusion_cases(predictions, runs)
     else:
-        output["event_mix"] = event_mix(splits["train"], read_rows(results / "sampled_events.csv"))
+        output["event_mix"] = event_mix(
+            splits["train"], read_rows(results / "sampled_events.csv")
+        )
         output["balanced_minus_uniform_macro_f1_by_seed"] = {
             s: round(macro["fusion_balanced", s] - macro["fusion_uniform", s], 8) for s in SEEDS
         }
     return output
 
 
+def five_class_scores():
+    """Rebuild Part B metrics from the agreed labels and per-pair probabilities."""
+    directory = ROOT / "results" / "part_b"
+    splits = {
+        name: read_rows(DATA / "coursework_splits" / "part_b_5class" / f"{name}.tsv")
+        for name in ("train", "dev", "test")
+    }
+    repeats = repeated_images(splits)
+    truth = {(r["tweet_id"], r["image_id"]): r["label"] for r in splits["test"]}
+    labels = sorted(set(truth.values()))
+    assert len(truth) == 955 and len(labels) == 5
+    runs = {
+        (r["experiment"], r["seed"]): r for r in read_rows(directory / "results_by_seed.csv")
+    }
+    models = ("b-text", "b-image", "b-fusion-ce", "b-fusion-weighted")
+    assert set(runs) == {(model, seed) for model in models for seed in SEEDS}
+    grouped = defaultdict(list)
+    for row in read_rows(directory / "predictions.csv"):
+        key = row["experiment"], row["seed"]
+        probs = {label: float(row[f"p_{label}"]) for label in labels}
+        assert all(0 <= v <= 1 for v in probs.values()) and abs(sum(probs.values()) - 1) < 1e-5
+        assert row["predicted_label"] == max(probs, key=probs.get)
+        grouped[key].append(row)
+    assert grouped.keys() == runs.keys()
+
+    def scores(rows):
+        """Compute one-vs-rest F1, retaining classes with no predicted positives."""
+        actual = Counter(r["true_label"] for r in rows)
+        predicted = Counter(r["predicted_label"] for r in rows)
+        hits = Counter(r["true_label"] for r in rows if r["true_label"] == r["predicted_label"])
+        f1 = {c: 2 * hits[c] / (actual[c] + predicted[c]) for c in labels}
+        return {
+            "macro_f1": mean(f1.values()),
+            "weighted_f1": sum(actual[c] * f1[c] for c in labels) / len(rows),
+            "accuracy": sum(hits.values()) / len(rows),
+            "affected_individuals_correct": hits["affected_individuals"],
+        }
+
+    reduced = {}
+    for key, rows in grouped.items():
+        actual = {(r["tweet_id"], r["image_id"]): r["true_label"] for r in rows}
+        assert actual == truth and len(rows) == len(truth), key
+        for metric, value in scores(rows).items():
+            assert abs(value - float(runs[key][metric])) < 1e-10, (key, metric)
+        reduced[key] = scores([r for r in rows if r["image_id"] not in repeats])["macro_f1"]
+
+    return {
+        "test_pairs_with_repeated_image": len(repeats),
+        "mean_test_scores": {
+            model: {
+                "macro_f1": round(mean(float(runs[model, s]["macro_f1"]) for s in SEEDS), 8),
+                "macro_f1_without_repeats": round(mean(reduced[model, s] for s in SEEDS), 8),
+            }
+            for model in models
+        },
+    }
+
+
 if __name__ == "__main__":
-    report = {part: analyse(part) for part in ("part_a", "part_c2")}
-    (HERE / "diagnostics.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+    report = {
+        "part_a": analyse("part_a"),
+        "part_b": five_class_scores(),
+        "part_c2": analyse("part_c2"),
+    }
+    path = ROOT / "results" / "diagnostics.json"
+    path.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+    print("All three experiments verified. Wrote results/diagnostics.json.")

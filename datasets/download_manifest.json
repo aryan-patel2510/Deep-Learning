@@ -10,27 +10,6 @@
       "url": "https://huggingface.co/datasets/QCRI/CrisisMMD/resolve/10a5626ba112ab9c50369c473a2062bcf205d708/README.md"
     },
     {
-      "local": "CrisisMMD_v2.0/damage/dev.json",
-      "size": 214240,
-      "hash": "210e41c7d9a24d61603a0294c15ddab730f194a0f56e51039cfa118f723b492c",
-      "hash_type": "sha256",
-      "url": "https://huggingface.co/datasets/QCRI/CrisisMMD/resolve/10a5626ba112ab9c50369c473a2062bcf205d708/damage/dev.json"
-    },
-    {
-      "local": "CrisisMMD_v2.0/damage/test.json",
-      "size": 214552,
-      "hash": "acc32d6caa202528248f9cc61d7c945855495fbcb8eeb8b53bc04b5e6b884133",
-      "hash_type": "sha256",
-      "url": "https://huggingface.co/datasets/QCRI/CrisisMMD/resolve/10a5626ba112ab9c50369c473a2062bcf205d708/damage/test.json"
-    },
-    {
-      "local": "CrisisMMD_v2.0/damage/train.json",
-      "size": 999247,
-      "hash": "56d7fb70546b06211548ff20eedf45de9a1d6cc686750d8cb9c1c4e1a0a0b790",
-      "hash_type": "sha256",
-      "url": "https://huggingface.co/datasets/QCRI/CrisisMMD/resolve/10a5626ba112ab9c50369c473a2062bcf205d708/damage/train.json"
-    },
-    {
       "local": "CrisisMMD_v2.0/data_image/california_wildfires/10_10_2017/917791044158185473_0.jpg",
       "size": 43879,
       "hash": "b3fb8cbfb4e28effe2127bef9aaef86d96728fb5bc8781d487bbcc821f9d4b50",
@@ -126605,137 +126584,11 @@
       "url": "https://huggingface.co/datasets/QCRI/CrisisMMD/resolve/10a5626ba112ab9c50369c473a2062bcf205d708/data_image/srilanka_floods/9_6_2017/873327683014471682_0.jpg"
     },
     {
-      "local": "CrisisMMD_v2.0/files_individual_events/california_wildfires_final_data.tsv",
-      "size": 618723,
-      "hash": "4862c47611de019eabb84fa1600cc9c7f6007918",
-      "hash_type": "git",
-      "url": "https://huggingface.co/datasets/QCRI/CrisisMMD/resolve/10a5626ba112ab9c50369c473a2062bcf205d708/files_individual_events/california_wildfires_final_data.tsv"
-    },
-    {
-      "local": "CrisisMMD_v2.0/files_individual_events/hurricane_harvey_final_data.tsv",
-      "size": 1681137,
-      "hash": "399ae719f7f0443efbfc984803d6ddeb15b9cd59",
-      "hash_type": "git",
-      "url": "https://huggingface.co/datasets/QCRI/CrisisMMD/resolve/10a5626ba112ab9c50369c473a2062bcf205d708/files_individual_events/hurricane_harvey_final_data.tsv"
-    },
-    {
-      "local": "CrisisMMD_v2.0/files_individual_events/hurricane_irma_final_data.tsv",
-      "size": 1715140,
-      "hash": "f2bb8ac85a05ad12448b4737001cc496e9bb8440",
-      "hash_type": "git",
-      "url": "https://huggingface.co/datasets/QCRI/CrisisMMD/resolve/10a5626ba112ab9c50369c473a2062bcf205d708/files_individual_events/hurricane_irma_final_data.tsv"
-    },
-    {
-      "local": "CrisisMMD_v2.0/files_individual_events/hurricane_maria_final_data.tsv",
-      "size": 1727922,
-      "hash": "78aee08fc65fd2f7c8569cea517de540c33878da",
-      "hash_type": "git",
-      "url": "https://huggingface.co/datasets/QCRI/CrisisMMD/resolve/10a5626ba112ab9c50369c473a2062bcf205d708/files_individual_events/hurricane_maria_final_data.tsv"
-    },
-    {
-      "local": "CrisisMMD_v2.0/files_individual_events/iraq_iran_earthquake_final_data.tsv",
-      "size": 229248,
-      "hash": "b4837ad88a6861cc03289a0cde6bea106b762f55",
-      "hash_type": "git",
-      "url": "https://huggingface.co/datasets/QCRI/CrisisMMD/resolve/10a5626ba112ab9c50369c473a2062bcf205d708/files_individual_events/iraq_iran_earthquake_final_data.tsv"
-    },
-    {
-      "local": "CrisisMMD_v2.0/files_individual_events/mexico_earthquake_final_data.tsv",
-      "size": 531369,
-      "hash": "acff9f6086ea0938ecb52505c689680d13e9e366",
-      "hash_type": "git",
-      "url": "https://huggingface.co/datasets/QCRI/CrisisMMD/resolve/10a5626ba112ab9c50369c473a2062bcf205d708/files_individual_events/mexico_earthquake_final_data.tsv"
-    },
-    {
-      "local": "CrisisMMD_v2.0/files_individual_events/srilanka_floods_final_data.tsv",
-      "size": 368833,
-      "hash": "2ffc0111107b3fa9b58d9e3af85f4273b6fa07ed",
-      "hash_type": "git",
-      "url": "https://huggingface.co/datasets/QCRI/CrisisMMD/resolve/10a5626ba112ab9c50369c473a2062bcf205d708/files_individual_events/srilanka_floods_final_data.tsv"
-    },
-    {
-      "local": "CrisisMMD_v2.0/humanitarian/dev.json",
-      "size": 930646,
-      "hash": "c79f828892c5b92ef4f296963b90c4a410459f0b433b6c3c897d8a0e82df2200",
-      "hash_type": "sha256",
-      "url": "https://huggingface.co/datasets/QCRI/CrisisMMD/resolve/10a5626ba112ab9c50369c473a2062bcf205d708/humanitarian/dev.json"
-    },
-    {
-      "local": "CrisisMMD_v2.0/humanitarian/test.json",
-      "size": 930601,
-      "hash": "c0acf8a1b13e253814a50f7e007e2b0f3da32f87bc44fe648cef820bd3d196b3",
-      "hash_type": "sha256",
-      "url": "https://huggingface.co/datasets/QCRI/CrisisMMD/resolve/10a5626ba112ab9c50369c473a2062bcf205d708/humanitarian/test.json"
-    },
-    {
-      "local": "CrisisMMD_v2.0/humanitarian/train.json",
-      "size": 5662010,
-      "hash": "8e4fed17c4b9a4feb8df22443e018615efc8caf11527096885ab970cb41df991",
-      "hash_type": "sha256",
-      "url": "https://huggingface.co/datasets/QCRI/CrisisMMD/resolve/10a5626ba112ab9c50369c473a2062bcf205d708/humanitarian/train.json"
-    },
-    {
-      "local": "CrisisMMD_v2.0/informative/dev.json",
-      "size": 905572,
-      "hash": "a7ed9fc51c9c60eb47f621ac150170545e328c77949ded30f41cbceef416f2f7",
-      "hash_type": "sha256",
-      "url": "https://huggingface.co/datasets/QCRI/CrisisMMD/resolve/10a5626ba112ab9c50369c473a2062bcf205d708/informative/dev.json"
-    },
-    {
-      "local": "CrisisMMD_v2.0/informative/test.json",
-      "size": 905281,
-      "hash": "d8925da5067754c1c4e29ef33a42816a3266b9573bcefc19469391c1fb719846",
-      "hash_type": "sha256",
-      "url": "https://huggingface.co/datasets/QCRI/CrisisMMD/resolve/10a5626ba112ab9c50369c473a2062bcf205d708/informative/test.json"
-    },
-    {
-      "local": "CrisisMMD_v2.0/informative/train.json",
-      "size": 5492474,
-      "hash": "7fb901ade34edf6e673dc795773cb5255eca9f77a4b4d2a4af907c2163e98ba6",
-      "hash_type": "sha256",
-      "url": "https://huggingface.co/datasets/QCRI/CrisisMMD/resolve/10a5626ba112ab9c50369c473a2062bcf205d708/informative/train.json"
-    },
-    {
       "local": "CrisisMMD_v2.0/licenses_by-nc-sa_4.0_legalcode.txt",
       "size": 20850,
       "hash": "7cdbe0b482f604a06a0988dad8877ae8d9257f7d",
       "hash_type": "git",
       "url": "https://huggingface.co/datasets/QCRI/CrisisMMD/resolve/10a5626ba112ab9c50369c473a2062bcf205d708/licenses_by-nc-sa_4.0_legalcode.txt"
-    },
-    {
-      "local": "CrisisMMD_v2.0/task_data/task_damage.tsv",
-      "size": 474920,
-      "hash": "a4d8b853d46d1a51059e6b306b7e5c6e61b45607",
-      "hash_type": "git",
-      "url": "https://raw.githubusercontent.com/firojalam/multimodal_social_media/8862149a36f485f980cfd6ac719cba65e296647c/data/task_data/task_damage.tsv"
-    },
-    {
-      "local": "CrisisMMD_v2.0/task_data/task_damage_dev.tsv",
-      "size": 61304,
-      "hash": "afae66aa0829a3aea58cb89e26dcd9d32d459410",
-      "hash_type": "git",
-      "url": "https://raw.githubusercontent.com/firojalam/multimodal_social_media/8862149a36f485f980cfd6ac719cba65e296647c/data/task_data/task_damage_dev.tsv"
-    },
-    {
-      "local": "CrisisMMD_v2.0/task_data/task_damage_test.tsv",
-      "size": 61242,
-      "hash": "24ea32444c1aa3f43dff49cc658b0963af14c9aa",
-      "hash_type": "git",
-      "url": "https://raw.githubusercontent.com/firojalam/multimodal_social_media/8862149a36f485f980cfd6ac719cba65e296647c/data/task_data/task_damage_test.tsv"
-    },
-    {
-      "local": "CrisisMMD_v2.0/task_data/task_damage_train.tsv",
-      "size": 285429,
-      "hash": "367960b674e6b10476af3291ff0c4b33a97e4a5f",
-      "hash_type": "git",
-      "url": "https://raw.githubusercontent.com/firojalam/multimodal_social_media/8862149a36f485f980cfd6ac719cba65e296647c/data/task_data/task_damage_train.tsv"
-    },
-    {
-      "local": "CrisisMMD_v2.0/task_data/task_humanitarian.tsv",
-      "size": 5258717,
-      "hash": "6375f876aa673ee85c222edfd3572e81b7cc1e94",
-      "hash_type": "git",
-      "url": "https://raw.githubusercontent.com/firojalam/multimodal_social_media/8862149a36f485f980cfd6ac719cba65e296647c/data/task_data/task_humanitarian.tsv"
     },
     {
       "local": "CrisisMMD_v2.0/task_data/task_humanitarian_text_img_agreed_lab_dev.tsv",
@@ -126759,34 +126612,6 @@
       "url": "https://raw.githubusercontent.com/firojalam/multimodal_social_media/8862149a36f485f980cfd6ac719cba65e296647c/data/task_data/task_humanitarian_text_img_agreed_lab_train.tsv"
     },
     {
-      "local": "CrisisMMD_v2.0/task_data/task_humanitarian_text_img_dev.tsv",
-      "size": 727717,
-      "hash": "23671280a957668dc8e04521d79118135636493a",
-      "hash_type": "git",
-      "url": "https://raw.githubusercontent.com/firojalam/multimodal_social_media/8862149a36f485f980cfd6ac719cba65e296647c/data/task_data/task_humanitarian_text_img_dev.tsv"
-    },
-    {
-      "local": "CrisisMMD_v2.0/task_data/task_humanitarian_text_img_test.tsv",
-      "size": 728070,
-      "hash": "2bb96c8bebfe0f8db89461431814b4787915e18a",
-      "hash_type": "git",
-      "url": "https://raw.githubusercontent.com/firojalam/multimodal_social_media/8862149a36f485f980cfd6ac719cba65e296647c/data/task_data/task_humanitarian_text_img_test.tsv"
-    },
-    {
-      "local": "CrisisMMD_v2.0/task_data/task_humanitarian_text_img_train.tsv",
-      "size": 4430687,
-      "hash": "2800e141cbb1db184a94c7fcbd95d417adebb39a",
-      "hash_type": "git",
-      "url": "https://raw.githubusercontent.com/firojalam/multimodal_social_media/8862149a36f485f980cfd6ac719cba65e296647c/data/task_data/task_humanitarian_text_img_train.tsv"
-    },
-    {
-      "local": "CrisisMMD_v2.0/task_data/task_informative.tsv",
-      "size": 4817490,
-      "hash": "723a1f2cef6c5ed20f5ab0fc4074cfbec742bcc3",
-      "hash_type": "git",
-      "url": "https://raw.githubusercontent.com/firojalam/multimodal_social_media/8862149a36f485f980cfd6ac719cba65e296647c/data/task_data/task_informative.tsv"
-    },
-    {
       "local": "CrisisMMD_v2.0/task_data/task_informative_text_img_agreed_lab_dev.tsv",
       "size": 454976,
       "hash": "ac06161a3c674761f947ebacecd27ddbf5b8e167",
@@ -126806,27 +126631,6 @@
       "hash": "005a4fc4b1a3ca8dac851b14f4c4c08b821d3b40",
       "hash_type": "git",
       "url": "https://raw.githubusercontent.com/firojalam/multimodal_social_media/8862149a36f485f980cfd6ac719cba65e296647c/data/task_data/task_informative_text_img_agreed_lab_train.tsv"
-    },
-    {
-      "local": "CrisisMMD_v2.0/task_data/task_informative_text_img_dev.tsv",
-      "size": 648452,
-      "hash": "941d5cc78d649c476d717b01f4c449b7601d0048",
-      "hash_type": "git",
-      "url": "https://raw.githubusercontent.com/firojalam/multimodal_social_media/8862149a36f485f980cfd6ac719cba65e296647c/data/task_data/task_informative_text_img_dev.tsv"
-    },
-    {
-      "local": "CrisisMMD_v2.0/task_data/task_informative_text_img_test.tsv",
-      "size": 648204,
-      "hash": "9f8a5bffdfd5a21b108dc249687507e1688b8b5d",
-      "hash_type": "git",
-      "url": "https://raw.githubusercontent.com/firojalam/multimodal_social_media/8862149a36f485f980cfd6ac719cba65e296647c/data/task_data/task_informative_text_img_test.tsv"
-    },
-    {
-      "local": "CrisisMMD_v2.0/task_data/task_informative_text_img_train.tsv",
-      "size": 3928579,
-      "hash": "6ca10ba21f60537c9ac3598ebed3563052edece1",
-      "hash_type": "git",
-      "url": "https://raw.githubusercontent.com/firojalam/multimodal_social_media/8862149a36f485f980cfd6ac719cba65e296647c/data/task_data/task_informative_text_img_train.tsv"
     }
   ]
 }

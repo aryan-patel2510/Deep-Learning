@@ -10,11 +10,6 @@
       "dev": 998,
       "test": 955
     },
-    "part_c3_all_labels": {
-      "train": 13608,
-      "dev": 2237,
-      "test": 2237
-    },
     "part_c2_event_split": {
       "train": 10399,
       "dev": 1195,
@@ -59,20 +54,6 @@
         "affected_individuals": 9
       }
     },
-    "part_c3_all_labels": {
-      "train": {
-        "informative": 8341,
-        "not_informative": 5267
-      },
-      "dev": {
-        "not_informative": 830,
-        "informative": 1407
-      },
-      "test": {
-        "not_informative": 864,
-        "informative": 1373
-      }
-    },
     "part_c2_event_split": {
       "train": {
         "informative": 6706,
@@ -95,11 +76,6 @@
       "test": []
     },
     "part_b_5class": {
-      "train": [],
-      "dev": [],
-      "test": []
-    },
-    "part_c3_all_labels": {
       "train": [],
       "dev": [],
       "test": []
@@ -129,23 +105,6 @@
       }
     },
     "part_b_5class": {
-      "train__dev": {
-        "tweet_id": 0,
-        "image_id": 0,
-        "image": 0
-      },
-      "train__test": {
-        "tweet_id": 0,
-        "image_id": 0,
-        "image": 0
-      },
-      "dev__test": {
-        "tweet_id": 0,
-        "image_id": 0,
-        "image": 0
-      }
-    },
-    "part_c3_all_labels": {
       "train__dev": {
         "tweet_id": 0,
         "image_id": 0,

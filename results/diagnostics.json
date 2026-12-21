@@ -78,6 +78,27 @@
       "fusion_wrong_both_unimodal_correct": 21
     }
   },
+  "part_b": {
+    "test_pairs_with_repeated_image": 10,
+    "mean_test_scores": {
+      "b-text": {
+        "macro_f1": 0.50192053,
+        "macro_f1_without_repeats": 0.50095429
+      },
+      "b-image": {
+        "macro_f1": 0.61399925,
+        "macro_f1_without_repeats": 0.61170329
+      },
+      "b-fusion-ce": {
+        "macro_f1": 0.67125495,
+        "macro_f1_without_repeats": 0.67056547
+      },
+      "b-fusion-weighted": {
+        "macro_f1": 0.72314746,
+        "macro_f1_without_repeats": 0.72270421
+      }
+    }
+  },
   "part_c2": {
     "text_coverage": {
       "vocabulary_size": 6829,
